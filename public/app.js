@@ -85,7 +85,6 @@
     switchSubjectBtn: document.getElementById('switchSubjectBtn'),
     breadcrumbSep2: document.getElementById('breadcrumbSep2'),
     switchTopicBtn: document.getElementById('switchTopicBtn'),
-    headerSubtitleText: document.getElementById('headerSubtitleText'),
     boardHeaderActions: document.getElementById('boardHeaderActions'),
     backToTopicBtn: document.getElementById('backToTopicBtn'),
     liveIndicator: document.getElementById('liveIndicator'),
@@ -103,12 +102,6 @@
     topicGridContainer: document.getElementById('topicGridContainer'),
     stepBoardScreen: document.getElementById('stepBoardScreen'),
 
-    statTotal: document.getElementById('statTotal'),
-    statUnsubmitted: document.getElementById('statUnsubmitted'),
-    statPending: document.getElementById('statPending'),
-    statPresenting: document.getElementById('statPresenting'),
-    statDone: document.getElementById('statDone'),
-
     uploadProgressSummaryText: document.getElementById('uploadProgressSummaryText'),
     uploadSummaryBarFill: document.getElementById('uploadSummaryBarFill'),
     currentPresentingBanner: document.getElementById('currentPresentingBanner'),
@@ -122,11 +115,8 @@
     tabCountPresenting: document.getElementById('tabCountPresenting'),
     tabCountDone: document.getElementById('tabCountDone'),
 
-    miniQrTagText: document.getElementById('miniQrTagText'),
     miniQrContainer: document.getElementById('miniQrContainer'),
-    miniQrUrl: document.getElementById('miniQrUrl'),
     copyUrlBtn: document.getElementById('copyUrlBtn'),
-    expandQrBtn: document.getElementById('expandQrBtn'),
 
     searchInput: document.getElementById('searchInput'),
     sortSelect: document.getElementById('sortSelect'),
@@ -382,44 +372,50 @@
       case 'canva':
         return {
           badgeClass: 'type-canva',
-          label: 'Canva 簡報',
+          label: 'Canva',
           btnClass: 'launch-canva',
-          btnText: item.openMode === 'newtab' ? '開啟 Canva 新分頁播放' : '全螢幕開啟 Canva 簡報'
+          btnText: item.openMode === 'newtab' ? '開啟 Canva 新分頁播放' : '全螢幕開啟 Canva 簡報',
+          shortText: item.openMode === 'newtab' ? '開啟' : '播放'
         };
       case 'gslides':
         return {
           badgeClass: 'type-gslides',
-          label: 'Google 簡報',
+          label: 'Google',
           btnClass: 'launch-gslides',
-          btnText: '用 Google 簡報開啟'
+          btnText: '用 Google 簡報開啟',
+          shortText: '開啟'
         };
       case 'pdf':
         return {
           badgeClass: 'type-pdf',
-          label: 'PDF 簡報檔',
+          label: 'PDF',
           btnClass: 'launch-pdf',
-          btnText: item.openMode === 'newtab' ? '新分頁開啟 PDF 簡報' : '全螢幕開啟 PDF 簡報'
+          btnText: item.openMode === 'newtab' ? '新分頁開啟 PDF 簡報' : '全螢幕開啟 PDF 簡報',
+          shortText: item.openMode === 'newtab' ? '開啟' : '播放'
         };
       case 'pptx':
         return {
           badgeClass: 'type-pptx',
-          label: 'PowerPoint',
+          label: 'PPTX',
           btnClass: 'launch-pptx',
-          btnText: '用 Google 簡報開啟'
+          btnText: '用 Google 簡報開啟',
+          shortText: '開啟'
         };
       case 'file':
         return {
           badgeClass: 'type-file',
-          label: '已上傳檔案',
+          label: '檔案',
           btnClass: '',
-          btnText: '開啟簡報檔案'
+          btnText: '開啟簡報檔案',
+          shortText: '開啟'
         };
       default:
         return {
           badgeClass: 'type-link',
-          label: '雲端連結',
+          label: '連結',
           btnClass: '',
-          btnText: item.openMode === 'newtab' ? '新分頁開啟簡報連結' : '全螢幕開啟簡報'
+          btnText: item.openMode === 'newtab' ? '新分頁開啟簡報連結' : '全螢幕開啟簡報',
+          shortText: item.openMode === 'newtab' ? '開啟' : '播放'
         };
     }
   }
@@ -512,12 +508,10 @@
     els.navBreadcrumb.classList.toggle('hidden', stepName === 'class');
 
     if (stepName === 'class') {
-      els.sessionTitleDisplay.textContent = '班級報告彙整中心';
-      els.headerSubtitleText.textContent = '步驟 1：選擇要進行報告的班級';
+      els.sessionTitleDisplay.textContent = '報告彙整';
       renderClassGrid();
     } else if (stepName === 'subject') {
-      els.sessionTitleDisplay.textContent = '班級報告彙整中心';
-      els.headerSubtitleText.textContent = '步驟 2：選擇報告科目或建立自訂科目';
+      els.sessionTitleDisplay.textContent = '報告彙整';
       els.selectedClassLabel.textContent = state.currentClassId;
       els.switchClassBtn.textContent = state.currentClassId;
       els.breadcrumbSep1.classList.add('hidden');
@@ -526,8 +520,7 @@
       els.switchTopicBtn.classList.add('hidden');
       renderSubjectGrid();
     } else if (stepName === 'topic') {
-      els.sessionTitleDisplay.textContent = '班級報告彙整中心';
-      els.headerSubtitleText.textContent = '步驟 3：選擇或建立本次報告項目';
+      els.sessionTitleDisplay.textContent = '報告彙整';
       els.selectedTopicPathLabel.textContent = `${state.currentClassId} / ${state.currentSubjectId}`;
       els.switchClassBtn.textContent = state.currentClassId;
       els.breadcrumbSep1.classList.remove('hidden');
@@ -537,9 +530,7 @@
       els.switchTopicBtn.classList.add('hidden');
       renderTopicGrid();
     } else if (stepName === 'board') {
-      els.sessionTitleDisplay.textContent = '班級報告彙整中心';
-      els.headerSubtitleText.textContent =
-        '點選座號姓名即可上傳 PDF / PPTX 或貼上 Canva / Google 簡報，講台一鍵播放';
+      els.sessionTitleDisplay.textContent = '報告彙整';
       els.switchClassBtn.textContent = state.currentClassId;
       els.breadcrumbSep1.classList.remove('hidden');
       els.switchSubjectBtn.textContent = state.currentSubjectId;
@@ -625,7 +616,7 @@
             <button type="button" class="selector-card-btn" data-select-class="${escapeHtml(cls.id)}">
               <div class="selector-icon" aria-hidden="true">${SVG_ICONS.folder}</div>
               <div class="selector-name">${escapeHtml(cls.name)}</div>
-              <div class="selector-meta">全班 ${cls.count || 0} 人</div>
+              <div class="selector-meta">${cls.count || 0} 人</div>
             </button>
           </div>
         `;
@@ -636,8 +627,8 @@
       <div class="selector-item add-new-card">
         <button type="button" class="selector-card-btn" id="addNewClassCardBtn">
           <div class="selector-icon" aria-hidden="true">${SVG_ICONS.plus}</div>
-          <div class="selector-name">新增其他班級</div>
-          <div class="selector-meta">建立新班級與名單</div>
+          <div class="selector-name">新增班級</div>
+          <div class="selector-meta">建立名單</div>
         </button>
       </div>
     `;
@@ -657,7 +648,7 @@
         );
         const topicCount = subData.topicCount || 0;
         const hasUploads = totalSubmittedAcrossTopics > 0;
-        const metaText = topicCount > 0 ? `${topicCount} 個報告項目` : '尚未建立報告';
+        const metaText = topicCount > 0 ? `${topicCount} 份` : '—';
 
         return `
           <div class="selector-item">
@@ -687,8 +678,8 @@
       <div class="selector-item add-new-card">
         <button type="button" class="selector-card-btn" id="addNewSubjectCardBtn">
           <div class="selector-icon" aria-hidden="true">${SVG_ICONS.plus}</div>
-          <div class="selector-name">新增其他科目</div>
-          <div class="selector-meta">自訂科目名稱</div>
+          <div class="selector-name">新增科目</div>
+          <div class="selector-meta">自訂名稱</div>
         </button>
       </div>
     `;
@@ -707,9 +698,7 @@
     const itemsHtml = topics
       .map((topic) => {
         const hasUploads = topic.submitted > 0;
-        const metaText = hasUploads
-          ? `已上傳 ${topic.submitted} / ${topic.total} 人`
-          : `尚未上傳 (0 / ${topic.total} 人)`;
+        const metaText = `${topic.submitted || 0} / ${topic.total || 0} 已上傳`;
 
         return `
           <div class="selector-item">
@@ -735,8 +724,8 @@
       <div class="selector-item add-new-card">
         <button type="button" class="selector-card-btn" id="addNewTopicCardBtn">
           <div class="selector-icon" aria-hidden="true">${SVG_ICONS.plus}</div>
-          <div class="selector-name">新增報告項目</div>
-          <div class="selector-meta">點此建立新的報告項目</div>
+          <div class="selector-name">新增項目</div>
+          <div class="selector-meta">新報告</div>
         </button>
       </div>
     `;
@@ -848,9 +837,6 @@
 
   function renderQrCodes() {
     if (state.currentClassId && state.currentSubjectId && state.currentTopicId) {
-      if (els.miniQrTagText) {
-        els.miniQrTagText.textContent = `${state.currentClassId}・${state.currentSubjectId}（${state.currentTopicId}）`;
-      }
       if (els.qrModalInstruction) {
         els.qrModalInstruction.innerHTML = `請同學掃描下方 QR Code，即可直接進入 <strong>${escapeHtml(
           state.currentClassId
@@ -869,12 +855,13 @@
     }
 
     if (!baseUrl) {
-      els.miniQrUrl.textContent = '正在產生跨網路公開上傳網址...';
-      els.largeQrUrlText.textContent = '正在建立跨網路公開上傳網址，請稍候約 2 秒...';
-      els.miniQrContainer.innerHTML =
-        '<span style="display:flex;align-items:center;justify-content:center;width:72px;height:72px;font-size:0.72rem;color:#5d5b54;text-align:center;">連線中...</span>';
+      els.largeQrUrlText.textContent = '正在建立公開上傳網址...';
+      if (els.miniQrContainer) {
+        els.miniQrContainer.innerHTML =
+          '<span style="display:flex;align-items:center;justify-content:center;width:44px;height:44px;font-size:0.62rem;color:#8a867d;text-align:center;">連線中</span>';
+      }
       els.largeQrContainer.innerHTML =
-        '<div style="display:flex;align-items:center;justify-content:center;width:232px;height:232px;font-size:0.9rem;color:#5d5b54;text-align:center;">正在連線跨網路公開上傳通道...</div>';
+        '<div style="display:flex;align-items:center;justify-content:center;width:232px;height:232px;font-size:0.9rem;color:#5d5b54;text-align:center;">正在建立上傳網址...</div>';
       return;
     }
 
@@ -882,11 +869,12 @@
       ? `${baseUrl}/u/${state.currentShortCode}`
       : `${baseUrl}/u`;
 
-    els.miniQrUrl.textContent = studentUploadUrl;
     els.largeQrUrlText.textContent = studentUploadUrl;
 
     if (window.renderQRCodeSVG) {
-      els.miniQrContainer.innerHTML = window.renderQRCodeSVG(studentUploadUrl, 88);
+      if (els.miniQrContainer) {
+        els.miniQrContainer.innerHTML = window.renderQRCodeSVG(studentUploadUrl, 44);
+      }
       els.largeQrContainer.innerHTML = window.renderQRCodeSVG(studentUploadUrl, 232);
     }
   }
@@ -1004,12 +992,6 @@
     const presenting = state.presentations.filter((p) => p.status === 'presenting').length;
     const done = state.presentations.filter((p) => p.status === 'done').length;
 
-    els.statTotal.textContent = total;
-    els.statUnsubmitted.textContent = unsubmitted;
-    els.statPending.textContent = pending;
-    els.statPresenting.textContent = presenting;
-    els.statDone.textContent = done;
-
     els.tabCountAll.textContent = total;
     els.tabCountUnsubmitted.textContent = unsubmitted;
     els.tabCountSubmitted.textContent = submitted;
@@ -1018,23 +1000,23 @@
     els.tabCountDone.textContent = done;
 
     const uploadPct = total > 0 ? Math.round((submitted / total) * 100) : 0;
-    els.uploadProgressSummaryText.textContent = `已上傳 ${submitted} / ${total} 人 (${uploadPct}%)`;
+    els.uploadProgressSummaryText.textContent = `${submitted} / ${total}`;
+    els.uploadProgressSummaryText.title = `已上傳 ${submitted} / ${total} 人（${uploadPct}%）`;
     els.uploadSummaryBarFill.style.width = `${uploadPct}%`;
 
     const currentItem = state.presentations.find((p) => p.status === 'presenting');
     if (currentItem) {
       const seatTag = currentItem.groupOrSeat ? `[${currentItem.groupOrSeat}] ` : '';
-      els.currentPresentingBanner.innerHTML = `正在報告：<strong>${escapeHtml(
-        seatTag + currentItem.presenterName
-      )}</strong>`;
+      els.currentPresentingBanner.textContent = seatTag + currentItem.presenterName;
     } else if (total > 0 && done === total) {
-      els.currentPresentingBanner.innerHTML = '<strong>全班報告已完成</strong>';
+      els.currentPresentingBanner.textContent = '全班完成';
     } else {
-      els.currentPresentingBanner.textContent = '上台報告進度';
+      els.currentPresentingBanner.textContent = '尚未開始';
     }
 
     const reportPct = total > 0 ? Math.round((done / total) * 100) : 0;
-    els.progressPercentText.textContent = `已報告 ${done} / ${total} 人 (${reportPct}%)`;
+    els.progressPercentText.textContent = `${done} / ${total}`;
+    els.progressPercentText.title = `已報告 ${done} / ${total} 人（${reportPct}%）`;
     els.progressBarFill.style.width = `${reportPct}%`;
   }
 
@@ -1100,8 +1082,8 @@
 
     if (list.length === 0) {
       els.presentationsContainer.innerHTML = `
-        <div class="empty-state" style="grid-column: 1 / -1; padding: 36px 20px; margin-top: 0;">
-          <p style="margin-bottom: 0;">找不到符合目前篩選或搜尋條件的同學簡報項目。</p>
+        <div class="empty-state roster-empty">
+          <p>找不到符合篩選條件的同學。</p>
         </div>
       `;
       return;
@@ -1111,66 +1093,44 @@
       .map((item, idx) => {
         const statusMeta = getStatusMeta(item);
         const seatText = item.groupOrSeat || `${idx + 1}`;
+        const orderText = item.order || idx + 1;
 
-        // ---- Case A: NOT UPLOADED YET (尚未上傳) ----
+        // ---- Case A: NOT UPLOADED YET ----
         if (!item.hasSubmitted || item.status === 'unsubmitted') {
           return `
-            <article class="pres-card status-unsubmitted" draggable="true" data-id="${item.id}">
-              <div>
-                <div class="card-top">
-                  <div class="card-badges">
-                    <span class="order-badge" title="拖曳卡片可調整報告順序">#${item.order || idx + 1}</span>
-                  </div>
-                  <span class="status-pill unsubmitted">${statusMeta.label}</span>
-                </div>
-
-                <div class="student-identity">
-                  <div class="seat-number-box">${escapeHtml(seatText)}</div>
-                  <div class="student-name-text">${escapeHtml(item.presenterName)}</div>
-                </div>
-
-                <div class="card-body">
-                  <div class="pres-unsubmitted-hint">尚未上傳簡報檔案或雲端連結</div>
-                </div>
+            <article class="pres-row status-unsubmitted" draggable="true" data-id="${item.id}">
+              <div class="row-order" title="拖曳調整順序">
+                <span class="row-grip" aria-hidden="true">⠿</span>
+                <span class="row-order-num">${orderText}</span>
               </div>
-
-              <div class="card-launch-area">
-                <button type="button" class="btn-upload-slot" data-action="upload-for-student" data-id="${item.id}">
-                  ${SVG_ICONS.upload}
-                  <span>上傳檔案／貼上連結</span>
+              <div class="row-person">
+                <span class="row-seat">${escapeHtml(seatText)}</span>
+                <span class="row-name">${escapeHtml(item.presenterName)}</span>
+              </div>
+              <div class="row-source row-source-empty">—</div>
+              <div class="row-status">
+                <span class="status-tag unsubmitted"><span class="status-dot"></span>${statusMeta.label}</span>
+              </div>
+              <div class="row-actions">
+                <button type="button" class="row-primary" data-action="upload-for-student" data-id="${item.id}">
+                  ${SVG_ICONS.upload}<span>上傳</span>
                 </button>
-
-                <div class="card-sub-actions">
-                  <div class="sub-btn-group">
-                    <button type="button" class="sub-btn" data-action="upload-for-student" data-id="${item.id}">${SVG_ICONS.edit} 設定</button>
-                  </div>
-                  <div class="sub-btn-group">
-                    <button type="button" class="sub-btn danger" data-action="delete" data-id="${item.id}" aria-label="從名單移除 ${escapeHtml(item.presenterName)}" title="從名單移除">${SVG_ICONS.trash}</button>
-                  </div>
-                </div>
+                <button type="button" class="row-icon-btn danger" data-action="delete" data-id="${item.id}" aria-label="從名單移除 ${escapeHtml(item.presenterName)}" title="從名單移除">${SVG_ICONS.trash}</button>
               </div>
             </article>
           `;
         }
 
-        // ---- Case B: UPLOADED & READY (已上傳簡報) ----
+        // ---- Case B: UPLOADED & READY ----
         const typeMeta = getTypeMeta(item);
         const displayTopic = getDisplayTopic(item);
+        const fileMeta = item.originalFileName
+          ? `${item.originalFileName}${item.fileSize ? ` · ${formatBytes(item.fileSize)}` : ''}`
+          : item.url || '';
+        const sourceTitle = displayTopic || fileMeta || typeMeta.label;
+        const secondaryMeta = item.note ? `備註：${item.note}` : fileMeta;
 
-        let sourceDetail = '';
-        if (item.originalFileName) {
-          sourceDetail = `檔名：${escapeHtml(item.originalFileName)} ${
-            item.fileSize ? `(${formatBytes(item.fileSize)})` : ''
-          }`;
-        } else if (item.url) {
-          sourceDetail = `連結：${escapeHtml(item.url)}`;
-        }
-
-        const noteHtml = item.note
-          ? `<div class="pres-note">備註：${escapeHtml(item.note)}</div>`
-          : '';
-
-        let subActionsHtml = '';
+        let secondaryActionsHtml = '';
         if (item.type === 'pptx') {
           let dlHref = '';
           if (item.fileUrl) {
@@ -1181,60 +1141,43 @@
               ? `https://drive.google.com/uc?export=download&id=${driveMatch[1]}`
               : item.url;
           }
-          subActionsHtml = `
-            <div class="card-sub-actions">
-              <div class="sub-btn-group">
-                <button type="button" class="sub-btn" data-action="launch-primary" data-id="${item.id}" title="使用 Google 簡報開啟">${SVG_ICONS.slides} 用 Google 簡報開啟</button>
-                ${
-                  dlHref
-                    ? `<a class="sub-btn" href="${escapeHtml(dlHref)}" target="_blank" rel="noopener" title="下載簡報檔案">${SVG_ICONS.download} 下載</a>`
-                    : ''
-                }
-              </div>
-            </div>
-          `;
+          secondaryActionsHtml = dlHref
+            ? `<a class="row-icon-btn" href="${escapeHtml(dlHref)}" target="_blank" rel="noopener" aria-label="下載簡報" title="下載簡報">${SVG_ICONS.download}</a>`
+            : '';
         } else {
-          subActionsHtml = `
-            <div class="card-sub-actions">
-              <div class="sub-btn-group">
-                <button type="button" class="sub-btn" data-action="open-embed" data-id="${item.id}" title="在網頁內全螢幕開啟">${SVG_ICONS.fullscreen} 全螢幕開啟</button>
-                <button type="button" class="sub-btn" data-action="open-newtab" data-id="${item.id}" title="在新分頁開啟簡報">${SVG_ICONS.external} 新分頁開啟</button>
-              </div>
-            </div>
+          secondaryActionsHtml = `
+            <button type="button" class="row-icon-btn" data-action="open-embed" data-id="${item.id}" aria-label="全螢幕開啟" title="全螢幕開啟">${SVG_ICONS.fullscreen}</button>
+            <button type="button" class="row-icon-btn" data-action="open-newtab" data-id="${item.id}" aria-label="新分頁開啟" title="新分頁開啟">${SVG_ICONS.external}</button>
           `;
         }
 
         return `
-          <article class="pres-card status-${item.status}" draggable="true" data-id="${item.id}">
-            <div>
-              <div class="card-top">
-                <div class="card-badges">
-                  <span class="order-badge" title="拖曳卡片可調整報告順序">#${item.order || idx + 1}</span>
-                  <span class="type-badge ${typeMeta.badgeClass}">${typeMeta.label}</span>
-                </div>
-                <button type="button" class="status-pill ${statusMeta.cls}" data-action="cycle-status" data-id="${item.id}" title="點擊切換狀態 (待報告 / 進行中 / 已完成)">
-                  ${statusMeta.label}
-                </button>
-              </div>
-
-              <div class="student-identity">
-                <div class="seat-number-box">${escapeHtml(seatText)}</div>
-                <div class="student-name-text">${escapeHtml(item.presenterName)}</div>
-              </div>
-
-              <div class="card-body">
-                ${displayTopic ? `<div class="pres-title-box">${SVG_ICONS.doc}<span>${escapeHtml(displayTopic)}</span></div>` : ''}
-                ${sourceDetail ? `<div class="pres-file-meta" title="${escapeHtml(sourceDetail)}">${sourceDetail}</div>` : ''}
-                ${noteHtml}
-              </div>
+          <article class="pres-row status-${item.status}" draggable="true" data-id="${item.id}">
+            <div class="row-order" title="拖曳調整順序">
+              <span class="row-grip" aria-hidden="true">⠿</span>
+              <span class="row-order-num">${orderText}</span>
             </div>
-
-            <div class="card-launch-area">
-              <button type="button" class="btn-launch ${typeMeta.btnClass}" data-action="launch-primary" data-id="${item.id}">
-                ${SVG_ICONS.slides}
-                <span>${typeMeta.btnText}</span>
+            <div class="row-person">
+              <span class="row-seat">${escapeHtml(seatText)}</span>
+              <span class="row-name">${escapeHtml(item.presenterName)}</span>
+            </div>
+            <div class="row-source">
+              <div class="row-source-title">
+                <span class="type-badge ${typeMeta.badgeClass}">${typeMeta.label}</span>
+                <span class="row-topic" title="${escapeHtml(sourceTitle)}">${escapeHtml(sourceTitle)}</span>
+              </div>
+              ${secondaryMeta ? `<div class="row-source-meta" title="${escapeHtml(fileMeta || secondaryMeta)}">${escapeHtml(secondaryMeta)}</div>` : ''}
+            </div>
+            <div class="row-status">
+              <button type="button" class="status-tag ${statusMeta.cls}" data-action="cycle-status" data-id="${item.id}" title="點擊切換狀態">
+                <span class="status-dot"></span>${statusMeta.label}
               </button>
-              ${subActionsHtml}
+            </div>
+            <div class="row-actions">
+              <button type="button" class="row-primary ${typeMeta.btnClass}" data-action="launch-primary" data-id="${item.id}">
+                ${SVG_ICONS.slides}<span>${typeMeta.shortText || typeMeta.btnText}</span>
+              </button>
+              <div class="row-secondary">${secondaryActionsHtml}</div>
             </div>
           </article>
         `;
@@ -1391,7 +1334,7 @@
   let draggedId = null;
 
   function attachDragAndDropEvents() {
-    const cards = els.presentationsContainer.querySelectorAll('.pres-card');
+    const cards = els.presentationsContainer.querySelectorAll('.pres-row');
     cards.forEach((card) => {
       card.addEventListener('dragstart', (e) => {
         draggedId = card.dataset.id;
@@ -1550,10 +1493,10 @@
     if (!isMobileStudent && targetStudent) {
       els.studentPickerSection.classList.add('hidden');
       const seatPrefix = targetStudent.groupOrSeat ? `[${targetStudent.groupOrSeat}] ` : '';
-      els.modalFormTitle.textContent = `上傳／設定簡報：${seatPrefix}${targetStudent.presenterName}`;
+      els.modalFormTitle.textContent = `上傳簡報 · ${seatPrefix}${targetStudent.presenterName}`;
     } else {
       els.studentPickerSection.classList.remove('hidden');
-      els.modalFormTitle.textContent = `上傳簡報（${state.currentClassId} / ${state.currentSubjectId} / ${state.currentTopicId}）`;
+      els.modalFormTitle.textContent = '上傳簡報';
     }
 
     els.addEditModal.classList.remove('hidden');
@@ -1761,9 +1704,9 @@
 
   function renderRosterLivePreview() {
     const parsed = parseRosterText(els.rosterTextarea.value);
-    els.rosterParsedCountBadge.textContent = `共 ${parsed.length} 人`;
+    els.rosterParsedCountBadge.textContent = `${parsed.length} 人`;
     if (parsed.length === 0) {
-      els.rosterLivePreviewBox.innerHTML = `<div style="grid-column:1/-1;color:#94a3b8;text-align:center;padding:30px 10px;font-size:0.85rem;">在左側貼上座號與姓名後，此處會即時顯示解析結果</div>`;
+      els.rosterLivePreviewBox.innerHTML = `<div style="grid-column:1/-1;color:#94a3b8;text-align:center;padding:30px 10px;font-size:0.85rem;">貼上名單後顯示預覽</div>`;
       return;
     }
     els.rosterLivePreviewBox.innerHTML = parsed
@@ -2347,7 +2290,6 @@
       els.qrModal.classList.remove('hidden');
     };
     els.openQrModalBtn.addEventListener('click', openQrModal);
-    els.expandQrBtn.addEventListener('click', openQrModal);
     els.miniQrContainer.addEventListener('click', openQrModal);
 
     els.openLotteryModalBtn.addEventListener('click', openLotteryModal);
@@ -2587,7 +2529,7 @@
 
     // Hover Preconnect / Pre-warm for faster presentation launch
     els.presentationsContainer.addEventListener('pointerover', (e) => {
-      const btn = e.target.closest('.btn-launch, [data-action="open-embed"]');
+      const btn = e.target.closest('.row-primary, [data-action="open-embed"]');
       if (!btn) return;
       const item = state.presentations.find((p) => p.id === btn.dataset.id);
       if (item) warmPresentationAssets(item);
