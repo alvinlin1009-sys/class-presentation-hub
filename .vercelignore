@@ -1,0 +1,9 @@
+bin/
+uploads/
+anti-slop/
+node_modules/
+.git/
+*.log
+.env
+.env.*
+.vercel

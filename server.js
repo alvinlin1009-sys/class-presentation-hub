@@ -6,8 +6,10 @@ const { exec, spawn } = require('child_process');
 const crypto = require('crypto');
 
 const PORT = process.env.PORT || 3000;
+const IS_VERCEL = Boolean(process.env.VERCEL);
 const IS_CLOUD_RUN = Boolean(
-  process.env.K_SERVICE ||
+  IS_VERCEL ||
+    process.env.K_SERVICE ||
     process.env.RENDER ||
     process.env.RAILWAY_ENVIRONMENT ||
     process.env.FLY_APP_NAME
@@ -27,16 +29,30 @@ const SUPABASE_KEY = String(
 ).trim();
 const SUPABASE_BUCKET = process.env.SUPABASE_BUCKET || 'presentations';
 const USE_SUPABASE = Boolean(SUPABASE_URL && SUPABASE_KEY);
+let blobSdk = null;
+let blobClientSdk = null;
+try {
+  // Optional: only used when a Vercel Blob store is connected.
+  blobSdk = require('@vercel/blob');
+  blobClientSdk = require('@vercel/blob/client');
+} catch (e) {}
+const BLOB_TOKEN = String(process.env.BLOB_READ_WRITE_TOKEN || '').trim();
+const USE_BLOB = Boolean(blobSdk && BLOB_TOKEN);
+const USE_CLOUD = USE_SUPABASE || USE_BLOB;
 const PUBLIC_DIR = path.join(__dirname, 'public');
-const DATA_DIR = path.join(__dirname, 'data');
-const UPLOADS_DIR = path.join(__dirname, 'uploads');
+const DATA_DIR = IS_VERCEL ? path.join(os.tmpdir(), 'class-hub-data') : path.join(__dirname, 'data');
+const UPLOADS_DIR = IS_VERCEL
+  ? path.join(os.tmpdir(), 'class-hub-uploads')
+  : path.join(__dirname, 'uploads');
 const DB_FILE = path.join(DATA_DIR, 'hub_database_v2.json');
 
-// Ensure directories exist
-[PUBLIC_DIR, DATA_DIR, UPLOADS_DIR].forEach((dir) => {
-  if (!fs.existsSync(dir)) {
-    fs.mkdirSync(dir, { recursive: true });
-  }
+// Ensure writable directories exist
+[DATA_DIR, UPLOADS_DIR].forEach((dir) => {
+  try {
+    if (!fs.existsSync(dir)) {
+      fs.mkdirSync(dir, { recursive: true });
+    }
+  } catch (e) {}
 });
 
 function makeId() {
@@ -163,7 +179,7 @@ function loadDB() {
     console.error('讀取資料庫失敗，將建立新資料庫:', err.message);
   }
 
-  const initial = {
+  let initial = {
     classes: [
       {
         id: '204班',
@@ -174,17 +190,42 @@ function loadDB() {
     subjects: [...DEFAULT_SUBJECTS],
     topics: {}, // key: `${classId}__${subjectId}` -> [{ id, name, createdAt }]
     boards: {}, // key: `${classId}__${subjectId}__${topicId}` -> array of presentation items
-    gdriveBindings: {} // key: `${classId}__${subjectId}__${topicId}` -> [{ folderId, folderUrl, label, lastSyncedAt, fileCount }]
+    gdriveBindings: {}, // key: `${classId}__${subjectId}__${topicId}` -> [{ folderId, folderUrl, label, lastSyncedAt, fileCount }]
+    shortCodes: {}
   };
-  saveDB(initial);
+
+  // On Vercel the writable data directory is empty on every cold start. Load the
+  // snapshot bundled with the deployment so the first run still has class data.
+  if (IS_VERCEL) {
+    try {
+      const bundledDb = path.join(__dirname, 'data', 'hub_database_v2.json');
+      if (fs.existsSync(bundledDb)) {
+        const seeded = JSON.parse(fs.readFileSync(bundledDb, 'utf8'));
+        if (Array.isArray(seeded.classes) && Array.isArray(seeded.subjects) && seeded.boards) {
+          if (!seeded.topics) seeded.topics = {};
+          if (!seeded.gdriveBindings) seeded.gdriveBindings = {};
+          if (!seeded.shortCodes) seeded.shortCodes = {};
+          initial = seeded;
+        }
+      }
+    } catch (err) {
+      console.error('讀取內建資料庫快照失敗:', err.message);
+    }
+  }
+
+  // With cloud storage configured, the remote copy is the source of truth.
+  // Writing the seed data first would overwrite an existing cloud database.
+  if (!USE_CLOUD) {
+    saveDB(initial);
+  }
   return initial;
 }
 
-let supabaseSaveChain = Promise.resolve();
+let cloudSaveChain = Promise.resolve();
 function saveDbToSupabase(dbData) {
   if (!USE_SUPABASE) return;
   const snapshot = JSON.stringify(dbData);
-  supabaseSaveChain = supabaseSaveChain
+  cloudSaveChain = cloudSaveChain
     .then(async () => {
       const res = await fetch(`${SUPABASE_URL}/rest/v1/hub_state?on_conflict=id`, {
         method: 'POST',
@@ -208,29 +249,54 @@ function saveDbToSupabase(dbData) {
     .catch((err) => console.error('Supabase save failed:', err.message));
 }
 
-async function initSupabase() {
-  if (!USE_SUPABASE) return;
-  try {
-    // Ensure public storage bucket exists
-    await fetch(`${SUPABASE_URL}/storage/v1/bucket`, {
-      method: 'POST',
-      headers: {
-        apikey: SUPABASE_KEY,
-        Authorization: `Bearer ${SUPABASE_KEY}`,
-        'Content-Type': 'application/json'
-      },
-      body: JSON.stringify({
-        id: SUPABASE_BUCKET,
-        name: SUPABASE_BUCKET,
-        public: true
-      })
-    }).catch(() => {});
+const BLOB_DB_PATHNAME = 'data/hub_database_v2.json';
 
-    // Load persisted DB state
+function saveDbToBlob(dbData) {
+  if (!USE_BLOB) return;
+  const snapshot = JSON.stringify(dbData, null, 2);
+  cloudSaveChain = cloudSaveChain
+    .then(async () => {
+      await blobSdk.put(BLOB_DB_PATHNAME, snapshot, {
+        access: 'public',
+        addRandomSuffix: false,
+        allowOverwrite: true,
+        contentType: 'application/json',
+        cacheControlMaxAge: 60
+      });
+    })
+    .catch((err) => console.error('Vercel Blob save failed:', err.message));
+}
+
+let lastSupabasePullAt = 0;
+let lastBlobPullAt = 0;
+let supabaseBucketChecked = false;
+
+async function pullDbFromSupabase(force = false) {
+  if (!USE_SUPABASE) return;
+  if (!force && lastSupabasePullAt > 0 && Date.now() - lastSupabasePullAt < 2000) return;
+  try {
+    if (!supabaseBucketChecked) {
+      supabaseBucketChecked = true;
+      await fetch(`${SUPABASE_URL}/storage/v1/bucket`, {
+        method: 'POST',
+        headers: {
+          apikey: SUPABASE_KEY,
+          Authorization: `Bearer ${SUPABASE_KEY}`,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          id: SUPABASE_BUCKET,
+          name: SUPABASE_BUCKET,
+          public: true
+        })
+      }).catch(() => {});
+    }
+
     const res = await fetch(`${SUPABASE_URL}/rest/v1/hub_state?id=eq.main&select=data`, {
       headers: {
         apikey: SUPABASE_KEY,
-        Authorization: `Bearer ${SUPABASE_KEY}`
+        Authorization: `Bearer ${SUPABASE_KEY}`,
+        'Cache-Control': 'no-cache'
       }
     });
     if (!res.ok) {
@@ -238,27 +304,93 @@ async function initSupabase() {
       return;
     }
     const rows = await res.json();
+    lastSupabasePullAt = Date.now();
     if (Array.isArray(rows) && rows[0] && rows[0].data) {
       const parsed = rows[0].data;
       if (Array.isArray(parsed.classes) && Array.isArray(parsed.subjects) && parsed.boards) {
         if (!parsed.topics) parsed.topics = {};
         if (!parsed.gdriveBindings) parsed.gdriveBindings = {};
+        if (!parsed.shortCodes) parsed.shortCodes = {};
         db = parsed;
-        fs.writeFileSync(DB_FILE, JSON.stringify(db, null, 2), 'utf8');
-        console.log('  ☁️ 已從 Supabase 雲端資料庫載入班級報告資料');
+        if (db.activeSession && db.activeSession.classId) {
+          activeSession = db.activeSession;
+        }
+        try {
+          fs.writeFileSync(DB_FILE, JSON.stringify(db, null, 2), 'utf8');
+        } catch (e) {}
       }
     } else {
       saveDbToSupabase(db);
-      console.log('  ☁️ 已初始化 Supabase 雲端資料庫');
     }
   } catch (err) {
-    console.error('Supabase init failed:', err.message);
+    console.error('Supabase sync failed:', err.message);
   }
 }
 
+async function pullDbFromBlob(force = false) {
+  if (!USE_BLOB) return;
+  if (!force && lastBlobPullAt > 0 && Date.now() - lastBlobPullAt < 2000) return;
+  try {
+    const meta = await blobSdk.head(BLOB_DB_PATHNAME);
+    lastBlobPullAt = Date.now();
+    if (!meta || !meta.url) {
+      saveDbToBlob(db);
+      return;
+    }
+    const res = await fetch(`${meta.url}?v=${Date.now()}`, { cache: 'no-store' });
+    if (!res.ok) {
+      console.error('Vercel Blob load error:', res.status);
+      return;
+    }
+    const parsed = await res.json();
+    if (Array.isArray(parsed.classes) && Array.isArray(parsed.subjects) && parsed.boards) {
+      if (!parsed.topics) parsed.topics = {};
+      if (!parsed.gdriveBindings) parsed.gdriveBindings = {};
+      if (!parsed.shortCodes) parsed.shortCodes = {};
+      db = parsed;
+      if (db.activeSession && db.activeSession.classId) {
+        activeSession = db.activeSession;
+      }
+      try {
+        fs.writeFileSync(DB_FILE, JSON.stringify(db, null, 2), 'utf8');
+      } catch (e) {}
+    }
+  } catch (err) {
+    lastBlobPullAt = Date.now();
+    // A missing database blob is expected on the very first run.
+    if (err && (err.status === 404 || /not found|does not exist/i.test(String(err.message)))) {
+      saveDbToBlob(db);
+      return;
+    }
+    console.error('Vercel Blob sync failed:', err.message);
+  }
+}
+
+function saveDbToCloud(dbData) {
+  if (USE_SUPABASE) {
+    saveDbToSupabase(dbData);
+  } else if (USE_BLOB) {
+    saveDbToBlob(dbData);
+  }
+}
+
+async function pullDbFromCloud(force = false) {
+  if (USE_SUPABASE) {
+    await pullDbFromSupabase(force);
+  } else if (USE_BLOB) {
+    await pullDbFromBlob(force);
+  }
+}
+
+async function initCloud() {
+  await pullDbFromCloud(true);
+}
+
 function saveDB(dbData) {
-  fs.writeFileSync(DB_FILE, JSON.stringify(dbData, null, 2), 'utf8');
-  saveDbToSupabase(dbData);
+  try {
+    fs.writeFileSync(DB_FILE, JSON.stringify(dbData, null, 2), 'utf8');
+  } catch (e) {}
+  saveDbToCloud(dbData);
 }
 
 function deleteStoredFileIfExist(storedFileName) {
@@ -278,6 +410,9 @@ function deleteStoredFileIfExist(storedFileName) {
         Authorization: `Bearer ${SUPABASE_KEY}`
       }
     }).catch(() => {});
+  }
+  if (USE_BLOB) {
+    blobSdk.del(baseName).catch(() => {});
   }
 }
 
@@ -677,21 +812,30 @@ function getLanAddresses() {
   return results;
 }
 
-// Short code mapping for compact QR URLs (/u/:code)
-const shortCodeToBoard = new Map();
-const boardKeyToShortCode = new Map();
-let nextShortCodeSeq = 1;
+// Short code mapping for compact QR URLs (/u/:code), persisted inside db.shortCodes
 let activeSession = { classId: '204班', subjectId: '', topicId: '', shortCode: '' };
 
 function getOrCreateShortCode(classId, subjectId, topicId) {
   if (!classId || !subjectId || !topicId) return '';
+  if (!db.shortCodes) db.shortCodes = {};
   const bKey = getBoardKey(classId, subjectId, topicId);
-  if (boardKeyToShortCode.has(bKey)) {
-    return boardKeyToShortCode.get(bKey);
+  for (const [existingCode, info] of Object.entries(db.shortCodes)) {
+    if (
+      info &&
+      info.classId === classId &&
+      info.subjectId === subjectId &&
+      info.topicId === topicId
+    ) {
+      return existingCode;
+    }
   }
-  const code = String(nextShortCodeSeq++);
-  boardKeyToShortCode.set(bKey, code);
-  shortCodeToBoard.set(code, { classId, subjectId, topicId });
+  const existingNums = Object.keys(db.shortCodes)
+    .map((k) => parseInt(k, 10))
+    .filter((n) => !isNaN(n));
+  const nextSeq = existingNums.length > 0 ? Math.max(...existingNums) + 1 : 1;
+  const code = String(nextSeq);
+  db.shortCodes[code] = { classId, subjectId, topicId, boardKey: bKey };
+  saveDB(db);
   return code;
 }
 
@@ -821,11 +965,18 @@ function parseJsonBody(req) {
 }
 
 function sendJson(res, statusCode, data) {
-  res.writeHead(statusCode, {
-    'Content-Type': 'application/json; charset=utf-8',
-    'Cache-Control': 'no-cache'
-  });
-  res.end(JSON.stringify(data));
+  const finish = () => {
+    res.writeHead(statusCode, {
+      'Content-Type': 'application/json; charset=utf-8',
+      'Cache-Control': 'no-cache'
+    });
+    res.end(JSON.stringify(data));
+  };
+  if (IS_VERCEL && USE_CLOUD) {
+    cloudSaveChain.finally(finish);
+  } else {
+    finish();
+  }
 }
 
 const MIME_TYPES = {
@@ -994,7 +1145,7 @@ const server = http.createServer(async (req, res) => {
   // Short QR redirect route (/u or /u/:code) -> redirects to standalone mobile upload website
   if (req.method === 'GET' && (pathname === '/u' || pathname.startsWith('/u/'))) {
     const code = pathname.replace(/^\/u\/?/, '').trim();
-    const target = (code && shortCodeToBoard.get(code)) || activeSession;
+    const target = (code && db.shortCodes && db.shortCodes[code]) || activeSession;
     if (target && target.classId && target.subjectId && target.topicId) {
       const q = new URLSearchParams({
         classId: target.classId,
@@ -1034,6 +1185,7 @@ const server = http.createServer(async (req, res) => {
       lanAddresses: getLanAddresses(),
       isLocalHost,
       isCloudHosted: IS_CLOUD_RUN,
+      directUpload: USE_BLOB,
       supabasePublicBase: USE_SUPABASE
         ? `${SUPABASE_URL}/storage/v1/object/public/${SUPABASE_BUCKET}`
         : '',
@@ -1756,6 +1908,33 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
+  // 8b. Direct browser-to-Blob upload token (bypasses the 4.5 MB serverless body limit)
+  if (req.method === 'POST' && pathname === '/api/blob-upload') {
+    if (!USE_BLOB || !blobClientSdk || typeof blobClientSdk.handleUpload !== 'function') {
+      sendJson(res, 400, { error: '目前未啟用 Vercel Blob 直傳功能' });
+      return;
+    }
+    try {
+      const body = await parseJsonBody(req);
+      const jsonResponse = await blobClientSdk.handleUpload({
+        body,
+        request: req,
+        onBeforeGenerateToken: async (blobPathname, clientPayload) => ({
+          addRandomSuffix: true,
+          allowOverwrite: false,
+          maximumSizeInBytes: 200 * 1024 * 1024,
+          tokenPayload: clientPayload || null
+        }),
+        onUploadCompleted: async () => {}
+      });
+      sendJson(res, 200, jsonResponse);
+    } catch (err) {
+      console.error('Blob upload token error:', err);
+      sendJson(res, 400, { error: err.message || '無法建立上傳授權' });
+    }
+    return;
+  }
+
   // 8. File Upload
   if (req.method === 'POST' && pathname === '/api/upload') {
     try {
@@ -1777,7 +1956,25 @@ const server = http.createServer(async (req, res) => {
       req.pipe(writeStream);
 
       writeStream.on('finish', async () => {
-        if (USE_SUPABASE) {
+        let fileUrl = `/uploads/${storedFileName}`;
+        if (USE_BLOB) {
+          try {
+            const fileBuf = fs.readFileSync(destPath);
+            const contentType = MIME_TYPES[safeExt] || 'application/octet-stream';
+            const uploaded = await blobSdk.put(storedFileName, fileBuf, {
+              access: 'public',
+              addRandomSuffix: false,
+              allowOverwrite: true,
+              contentType,
+              cacheControlMaxAge: 31536000
+            });
+            fileUrl = uploaded.url;
+          } catch (cloudErr) {
+            console.error('Vercel Blob file upload error:', cloudErr);
+            sendJson(res, 500, { error: '雲端檔案儲存失敗，請稍後再試' });
+            return;
+          }
+        } else if (USE_SUPABASE) {
           try {
             const fileBuf = fs.readFileSync(destPath);
             const contentType = MIME_TYPES[safeExt] || 'application/octet-stream';
@@ -1808,7 +2005,7 @@ const server = http.createServer(async (req, res) => {
         }
         sendJson(res, 200, {
           ok: true,
-          fileUrl: `/uploads/${storedFileName}`,
+          fileUrl,
           storedFileName,
           originalFileName: rawFileName,
           fileSize
@@ -2129,6 +2326,20 @@ const server = http.createServer(async (req, res) => {
         break;
       }
     }
+    if (!fs.existsSync(filePath) && USE_BLOB) {
+      try {
+        const meta = await blobSdk.head(fileName);
+        if (meta && meta.url) {
+          const dlParam = forceDownload ? '?download=1' : '';
+          res.writeHead(302, {
+            Location: `${meta.url}${dlParam}`,
+            'Cache-Control': forceDownload ? 'no-cache' : 'public, max-age=3600'
+          });
+          res.end();
+          return;
+        }
+      } catch (e) {}
+    }
     if (!fs.existsSync(filePath) && USE_SUPABASE) {
       const dlParam = forceDownload ? `?download=${encodeURIComponent(downloadName)}` : '';
       const publicUrl = `${SUPABASE_URL}/storage/v1/object/public/${SUPABASE_BUCKET}/${encodeURIComponent(
@@ -2163,35 +2374,75 @@ const server = http.createServer(async (req, res) => {
   serveFile(req, res, path.join(PUBLIC_DIR, 'index.html'));
 });
 
-server.listen(PORT, '0.0.0.0', async () => {
-  const lanList = getLanAddresses();
-  console.log('====================================================');
-  console.log('  🎓 班級報告彙整系統已啟動！');
-  console.log(`  📌 本機開啟 (講台電腦): http://localhost:${PORT}`);
-  if (lanList.length > 0) {
-    lanList.forEach((net) => {
-      console.log(`  📱 同學連線網址 (${net.name}): ${net.url}`);
+let readyPromise = null;
+async function ensureReady() {
+  if (!readyPromise) {
+    readyPromise = (async () => {
+      if (USE_CLOUD) await initCloud();
+    })().catch((err) => {
+      console.error('Cloud init failed:', err.message);
     });
-  } else {
-    console.log('  ⚠️ 未偵測到區域網路 IP，請確認網路連線或開啟跨網路通道');
   }
-  console.log('====================================================');
-  if (USE_SUPABASE) {
-    await initSupabase();
+  await readyPromise;
+  // Serverless instances can serve requests from different containers, so pull the
+  // latest snapshot before handling a request (and wait for pending writes first).
+  if (IS_VERCEL && USE_CLOUD) {
+    await cloudSaveChain;
+    await pullDbFromCloud();
   }
-  if (!IS_CLOUD_RUN) {
-    // Automatically start the cross-network public upload tunnel on local host
-    startPublicTunnel();
-  }
-  // Background auto-sync for bound Google Drive folders every 30s
-  setInterval(() => {
-    if (activeSession.classId && activeSession.subjectId && activeSession.topicId) {
-      syncGdriveFoldersForBoard(
-        activeSession.classId,
-        activeSession.subjectId,
-        activeSession.topicId,
-        false
-      ).catch(() => {});
+}
+
+function startLocalServer() {
+  server.listen(PORT, '0.0.0.0', async () => {
+    const lanList = getLanAddresses();
+    console.log('====================================================');
+    console.log('  🎓 班級報告彙整系統已啟動！');
+    console.log(`  📌 本機開啟 (講台電腦): http://localhost:${PORT}`);
+    if (lanList.length > 0) {
+      lanList.forEach((net) => {
+        console.log(`  📱 同學連線網址 (${net.name}): ${net.url}`);
+      });
+    } else {
+      console.log('  ⚠️ 未偵測到區域網路 IP，請確認網路連線或開啟跨網路通道');
     }
-  }, 30000);
-});
+    console.log('====================================================');
+    await ensureReady();
+    if (!IS_CLOUD_RUN) {
+      // Automatically start the cross-network public upload tunnel on local host
+      startPublicTunnel();
+    }
+    // Background auto-sync for bound Google Drive folders every 30s
+    setInterval(() => {
+      if (activeSession.classId && activeSession.subjectId && activeSession.topicId) {
+        syncGdriveFoldersForBoard(
+          activeSession.classId,
+          activeSession.subjectId,
+          activeSession.topicId,
+          false
+        ).catch(() => {});
+      }
+    }, 30000);
+  });
+}
+
+if (require.main === module) {
+  startLocalServer();
+}
+
+async function handler(req, res) {
+  try {
+    await ensureReady();
+    server.emit('request', req, res);
+  } catch (err) {
+    console.error('Unhandled request error:', err);
+    if (!res.headersSent) {
+      res.statusCode = 500;
+      res.setHeader('Content-Type', 'application/json; charset=utf-8');
+    }
+    res.end(JSON.stringify({ error: '伺服器內部錯誤，請稍後再試' }));
+  }
+}
+
+module.exports = handler;
+module.exports.server = server;
+module.exports.ensureReady = ensureReady;

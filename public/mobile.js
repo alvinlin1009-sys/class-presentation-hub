@@ -306,6 +306,7 @@
       const infoRes = await fetch('/api/info');
       if (!infoRes.ok) throw new Error('伺服器回應異常');
       const info = await infoRes.json();
+      state.serverInfo = info;
 
       const params = new URLSearchParams(window.location.search);
       let cId = params.get('classId') || (info.activeSession && info.activeSession.classId) || '';
@@ -387,6 +388,45 @@
 
   function uploadFile(file) {
     return new Promise((resolve, reject) => {
+      if (
+        state.serverInfo &&
+        state.serverInfo.directUpload &&
+        window.VercelBlob &&
+        typeof window.VercelBlob.upload === 'function'
+      ) {
+        els.mProgressBox.classList.remove('hidden');
+        els.mProgressFill.style.width = '0%';
+        els.mProgressPct.textContent = '0%';
+        els.mProgressText.textContent = `正在上傳 ${file.name}...`;
+
+        window.VercelBlob.upload(file.name || 'presentation.bin', file, {
+          access: 'public',
+          handleUploadUrl: '/api/blob-upload',
+          multipart: true,
+          onUploadProgress: (e) => {
+            const pct = Math.round(e.percentage || 0);
+            els.mProgressFill.style.width = `${pct}%`;
+            els.mProgressPct.textContent = `${pct}%`;
+            els.mProgressText.textContent =
+              pct >= 100 ? '傳送完畢，正在儲存...' : `正在上傳 ${file.name}...`;
+          }
+        })
+          .then((blob) => {
+            els.mProgressBox.classList.add('hidden');
+            resolve({
+              fileUrl: blob.url,
+              storedFileName: blob.pathname,
+              originalFileName: file.name,
+              fileSize: file.size
+            });
+          })
+          .catch((err) => {
+            els.mProgressBox.classList.add('hidden');
+            reject(new Error(`檔案上傳失敗：${err.message || '請重試'}`));
+          });
+        return;
+      }
+
       const xhr = new XMLHttpRequest();
       xhr.open('POST', '/api/upload', true);
       xhr.timeout = 120000;
