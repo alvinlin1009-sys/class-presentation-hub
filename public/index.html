@@ -10,19 +10,19 @@
   <!-- Top Navigation & Classroom Header -->
   <header class="top-header">
     <div class="header-left">
-      <div class="brand-logo" id="homeLogoBtn" title="返回選擇班級">🎓</div>
+      <button type="button" class="brand-logo" id="homeLogoBtn" aria-label="返回選擇班級" title="返回選擇班級">🎓</button>
       <div class="title-wrap">
         <div class="title-row">
           <h1 id="sessionTitleDisplay">班級報告彙整中心</h1>
           <div id="navBreadcrumb" class="nav-breadcrumb hidden">
-            <button id="switchClassBtn" class="breadcrumb-pill" title="點擊切換班級">🏫 204班</button>
-            <span id="breadcrumbSep1" class="breadcrumb-sep">▸</span>
-            <button id="switchSubjectBtn" class="breadcrumb-pill pill-subject" title="點擊切換科目">📖 國文</button>
-            <span id="breadcrumbSep2" class="breadcrumb-sep">▸</span>
-            <button id="switchTopicBtn" class="breadcrumb-pill pill-topic" title="點擊切換報告項目">📝 第一次報告</button>
+            <button type="button" id="switchClassBtn" class="breadcrumb-pill" title="點擊切換班級">204班</button>
+            <span id="breadcrumbSep1" class="breadcrumb-sep" aria-hidden="true">▸</span>
+            <button type="button" id="switchSubjectBtn" class="breadcrumb-pill pill-subject" title="點擊切換科目">國文</button>
+            <span id="breadcrumbSep2" class="breadcrumb-sep" aria-hidden="true">▸</span>
+            <button type="button" id="switchTopicBtn" class="breadcrumb-pill pill-topic" title="點擊切換報告項目">第一次報告</button>
           </div>
           <span id="liveIndicator" class="live-badge" title="即時同步連線中">
-            <span class="pulse-dot"></span> 即時同步中
+            <span class="pulse-dot" aria-hidden="true"></span> 即時同步中
           </span>
         </div>
         <p class="subtitle" id="headerSubtitleText">請先選擇班級與科目，即可進入各科簡報彙整與一鍵播放頁面</p>
@@ -31,82 +31,78 @@
 
     <!-- Header Actions (Shown when inside Step 4 Board Screen) -->
     <div id="boardHeaderActions" class="header-actions hidden">
-      <button id="backToTopicBtn" class="btn btn-roster">
-        <span>🔄</span>
-        <span>切換報告/科目</span>
-      </button>
-      <button id="openRosterModalBtn" class="btn btn-roster host-only-btn">
-        <span>📋</span>
-        <span>匯入/管理班級名單</span>
-      </button>
-      <button id="openQrModalBtn" class="btn btn-qr host-only-btn">
-        <span>📱</span>
-        <span>手機掃碼上傳</span>
-      </button>
-      <button id="openLotteryModalBtn" class="btn btn-lottery host-only-btn">
-        <span>🎲</span>
-        <span>抽籤決定順序</span>
-      </button>
-      <button id="openAddModalBtn" class="btn btn-primary btn-lg mobile-only-btn hidden">
-        <span>📤</span>
-        <span>選擇姓名上傳簡報</span>
-      </button>
+      <button type="button" id="backToTopicBtn" class="btn btn-roster">切換報告／科目</button>
+      <button type="button" id="openRosterModalBtn" class="btn btn-roster host-only-btn">匯入／管理名單</button>
+      <button type="button" id="openQrModalBtn" class="btn btn-qr host-only-btn">手機掃碼上傳</button>
+      <button type="button" id="openLotteryModalBtn" class="btn btn-lottery host-only-btn">抽籤決定順序</button>
+      <button type="button" id="openAddModalBtn" class="btn btn-primary btn-lg mobile-only-btn hidden">選擇姓名上傳簡報</button>
     </div>
   </header>
 
-  <!-- ==================== STEP 1: SELECT CLASS (選擇班級) ==================== -->
-  <section id="stepClassScreen" class="wizard-container">
-    <div class="wizard-card">
-      <div class="wizard-step-badge">STEP 1 / 3</div>
-      <h2 class="wizard-title">🏫 請選擇要進行報告的班級</h2>
-      <p class="wizard-desc">選擇班級後，接著選擇科目與報告項目</p>
-
-      <div id="classGridContainer" class="selector-grid class-grid">
-        <!-- Populated dynamically by app.js -->
-      </div>
+  <main id="appMain">
+    <!-- Loading & Error State Banners (R-27) -->
+    <div id="globalLoadingBanner" class="status-banner hidden" role="status" aria-live="polite">
+      <span class="banner-spinner" aria-hidden="true"></span>
+      <span>正在載入班級報告資料...</span>
     </div>
-  </section>
-
-  <!-- ==================== STEP 2: SELECT SUBJECT (選擇科目) ==================== -->
-  <section id="stepSubjectScreen" class="wizard-container hidden">
-    <div class="wizard-card">
-      <div class="wizard-top-nav">
-        <button id="backToClassStepBtn" class="btn btn-outline btn-sm">⬅️ 返回重選班級</button>
-        <span class="wizard-current-class">目前班級：<strong id="selectedClassLabel">204班</strong></span>
-      </div>
-
-      <div class="wizard-step-badge">STEP 2 / 3</div>
-      <h2 class="wizard-title">📚 請選擇報告科目</h2>
-      <p class="wizard-desc">選擇科目（國、英、數、地、歷、公、化、物、生或自訂科目），下一步可選擇該科目的不同報告</p>
-
-      <div id="subjectGridContainer" class="selector-grid subject-grid">
-        <!-- Populated dynamically by app.js -->
-      </div>
+    <div id="globalErrorBanner" class="status-banner status-banner-error hidden" role="alert">
+      <span id="globalErrorText">無法連線伺服器，請檢查網路狀態。</span>
+      <button type="button" id="globalRetryBtn" class="btn btn-sm btn-outline">重新載入</button>
     </div>
-  </section>
 
-  <!-- ==================== STEP 3: SELECT REPORT TOPIC (選擇報告項目) ==================== -->
-  <section id="stepTopicScreen" class="wizard-container hidden">
-    <div class="wizard-card">
-      <div class="wizard-top-nav">
-        <button id="backToSubjectStepBtn" class="btn btn-outline btn-sm">⬅️ 返回重選科目</button>
-        <span class="wizard-current-class">
-          目前位置：<strong id="selectedTopicPathLabel">204班 ▸ 國文</strong>
-        </span>
+    <!-- ==================== STEP 1: SELECT CLASS (選擇班級) ==================== -->
+    <section id="stepClassScreen" class="wizard-container">
+      <div class="wizard-card">
+        <div class="wizard-step-badge">STEP 1 / 3</div>
+        <h2 class="wizard-title">請選擇要進行報告的班級</h2>
+        <p class="wizard-desc">選擇班級後，接著選擇科目與報告項目</p>
+
+        <div id="classGridContainer" class="selector-grid class-grid">
+          <!-- Populated dynamically by app.js -->
+        </div>
       </div>
+    </section>
 
-      <div class="wizard-step-badge">STEP 3 / 3</div>
-      <h2 class="wizard-title">📝 請選擇報告項目</h2>
-      <p class="wizard-desc">同一個科目下可以建立多個不同的報告（例如：第一次報告、期中專題、課文賞析等），各次報告獨立保存</p>
+    <!-- ==================== STEP 2: SELECT SUBJECT (選擇科目) ==================== -->
+    <section id="stepSubjectScreen" class="wizard-container hidden">
+      <div class="wizard-card">
+        <div class="wizard-top-nav">
+          <button type="button" id="backToClassStepBtn" class="btn btn-outline btn-sm">← 返回重選班級</button>
+          <span class="wizard-current-class">目前班級：<strong id="selectedClassLabel">204班</strong></span>
+        </div>
 
-      <div id="topicGridContainer" class="selector-grid class-grid">
-        <!-- Populated dynamically by app.js -->
+        <div class="wizard-step-badge">STEP 2 / 3</div>
+        <h2 class="wizard-title">請選擇報告科目</h2>
+        <p class="wizard-desc">選擇科目（國、英、數、地、歷、公、化、物、生或自訂科目），下一步可選擇該科目的不同報告</p>
+
+        <div id="subjectGridContainer" class="selector-grid subject-grid">
+          <!-- Populated dynamically by app.js -->
+        </div>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <!-- ==================== STEP 4: PRESENTATION HUB BOARD (報告彙整頁面) ==================== -->
-  <main id="stepBoardScreen" class="main-container hidden">
+    <!-- ==================== STEP 3: SELECT REPORT TOPIC (選擇報告項目) ==================== -->
+    <section id="stepTopicScreen" class="wizard-container hidden">
+      <div class="wizard-card">
+        <div class="wizard-top-nav">
+          <button type="button" id="backToSubjectStepBtn" class="btn btn-outline btn-sm">← 返回重選科目</button>
+          <span class="wizard-current-class">
+            目前位置：<strong id="selectedTopicPathLabel">204班 ▸ 國文</strong>
+          </span>
+        </div>
+
+        <div class="wizard-step-badge">STEP 3 / 3</div>
+        <h2 class="wizard-title">請選擇報告項目</h2>
+        <p class="wizard-desc">同一個科目下可以建立多個不同的報告（例如：第一次報告、期中專題、課文賞析等），各次報告獨立保存</p>
+
+        <div id="topicGridContainer" class="selector-grid class-grid">
+          <!-- Populated dynamically by app.js -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== STEP 4: PRESENTATION HUB BOARD (報告彙整頁面) ==================== -->
+    <section id="stepBoardScreen" class="main-container hidden">
     <!-- Overview Bar: Upload & Report Progress + Quick QR Card -->
     <section class="overview-grid">
       <!-- Progress & Status Summary Card -->
@@ -164,8 +160,8 @@
           <div class="qr-mini-tag" id="miniQrTagText">同學手機掃碼上傳</div>
           <div class="qr-mini-url" id="miniQrUrl">讀取連線網址中...</div>
           <div class="qr-mini-actions">
-            <button id="copyUrlBtn" class="btn btn-xs btn-outline">複製網址</button>
-            <button id="expandQrBtn" class="btn btn-xs btn-outline">放大 QR Code</button>
+            <button type="button" id="copyUrlBtn" class="btn btn-xs btn-outline">複製網址</button>
+            <button type="button" id="expandQrBtn" class="btn btn-xs btn-outline">放大 QR Code</button>
           </div>
         </div>
       </div>
@@ -174,43 +170,43 @@
     <!-- Filter, Sort & Management Toolbar -->
     <section class="toolbar">
       <div class="filter-tabs" role="tablist">
-        <button class="filter-tab active" data-filter="all">全部名單 (<span id="tabCountAll">0</span>)</button>
-        <button class="filter-tab tab-alert" data-filter="unsubmitted">❌ 尚未上傳 (<span id="tabCountUnsubmitted">0</span>)</button>
-        <button class="filter-tab" data-filter="submitted">✅ 已上傳簡報 (<span id="tabCountSubmitted">0</span>)</button>
-        <button class="filter-tab" data-filter="pending">⏳ 待報告 (<span id="tabCountPending">0</span>)</button>
-        <button class="filter-tab" data-filter="presenting">🎙️ 進行中 (<span id="tabCountPresenting">0</span>)</button>
-        <button class="filter-tab" data-filter="done">🏁 已完成 (<span id="tabCountDone">0</span>)</button>
+        <button type="button" class="filter-tab active" data-filter="all">全部名單 (<span id="tabCountAll">0</span>)</button>
+        <button type="button" class="filter-tab tab-alert" data-filter="unsubmitted">尚未上傳 (<span id="tabCountUnsubmitted">0</span>)</button>
+        <button type="button" class="filter-tab" data-filter="submitted">已上傳簡報 (<span id="tabCountSubmitted">0</span>)</button>
+        <button type="button" class="filter-tab" data-filter="pending">待報告 (<span id="tabCountPending">0</span>)</button>
+        <button type="button" class="filter-tab" data-filter="presenting">進行中 (<span id="tabCountPresenting">0</span>)</button>
+        <button type="button" class="filter-tab" data-filter="done">已完成 (<span id="tabCountDone">0</span>)</button>
       </div>
 
       <div class="toolbar-controls">
         <div class="search-box">
-          <span class="search-icon">🔍</span>
-          <input type="text" id="searchInput" placeholder="搜尋座號、姓名或簡報檔名..." />
+          <span class="search-icon" aria-hidden="true">🔍</span>
+          <input type="text" id="searchInput" aria-label="搜尋座號、姓名或簡報檔名" placeholder="搜尋座號、姓名或簡報檔名..." />
         </div>
 
         <div class="sort-box">
           <label for="sortSelect">排序：</label>
           <select id="sortSelect">
-            <option value="order">🎯 依報告順序 (可拖曳/抽籤)</option>
-            <option value="seat_asc">🔢 依座號/組別 (小 → 大)</option>
-            <option value="seat_desc">🔢 依座號/組別 (大 → 小)</option>
-            <option value="uploaded_first">📥 已上傳優先顯示</option>
-            <option value="unsubmitted_first">❌ 尚未上傳優先顯示</option>
+            <option value="order">依報告順序 (可拖曳/抽籤)</option>
+            <option value="seat_asc">依座號/組別 (小 → 大)</option>
+            <option value="seat_desc">依座號/組別 (大 → 小)</option>
+            <option value="uploaded_first">已上傳優先顯示</option>
+            <option value="unsubmitted_first">尚未上傳優先顯示</option>
           </select>
         </div>
 
-        <button id="openGdriveImportBtn" class="btn btn-outline">📂 綁定雲端資料夾</button>
-        <button id="quickGdriveSyncBtn" class="btn btn-outline hidden" title="立即從已綁定的 Google 雲端資料夾同步最新簡報">🔄 同步雲端</button>
+        <button type="button" id="openGdriveImportBtn" class="btn btn-outline">綁定雲端資料夾</button>
+        <button type="button" id="quickGdriveSyncBtn" class="btn btn-outline hidden" title="立即從已綁定的 Google 雲端資料夾同步最新簡報">同步雲端</button>
 
         <div class="dropdown-wrap">
-          <button id="manageMenuBtn" class="btn btn-outline">⚙️ 批次管理 ▾</button>
+          <button type="button" id="manageMenuBtn" class="btn btn-outline">批次管理 ▾</button>
           <div id="manageDropdown" class="dropdown-menu hidden">
-            <button id="renameCurrentTopicBtn" class="dropdown-item">✏️ 重新命名本次報告項目</button>
-            <button id="openRosterFromMenuBtn" class="dropdown-item">📋 匯入 / 管理班級座號與名單</button>
-            <button id="sortSaveSeatBtn" class="dropdown-item">🔢 將「座號小到大」設為預設報告順序</button>
-            <button id="resetAllStatusBtn" class="dropdown-item">🔄 重置本次報告狀態（保留已上傳簡報）</button>
+            <button type="button" id="renameCurrentTopicBtn" class="dropdown-item">重新命名本次報告項目</button>
+            <button type="button" id="openRosterFromMenuBtn" class="dropdown-item">匯入／管理班級座號與名單</button>
+            <button type="button" id="sortSaveSeatBtn" class="dropdown-item">將「座號小到大」設為預設報告順序</button>
+            <button type="button" id="resetAllStatusBtn" class="dropdown-item">重置本次報告狀態（保留已上傳簡報）</button>
             <hr class="dropdown-divider" />
-            <button id="newRoundBtn" class="dropdown-item text-warning">🧹 清空本次舊簡報（開啟新一輪報告，保留名單）</button>
+            <button type="button" id="newRoundBtn" class="dropdown-item text-warning">清空本次舊簡報（開啟新一輪報告，保留名單）</button>
           </div>
         </div>
       </div>
@@ -223,21 +219,22 @@
 
     <!-- Empty State -->
     <section id="emptyState" class="empty-state hidden">
-      <div class="empty-illustration">📋</div>
+      <div class="empty-illustration" aria-hidden="true">📋</div>
       <h2>目前尚未建立全班名單</h2>
       <p>請先點選下方按鈕匯入班級座號與姓名，大家就能直接點自己的名字上傳簡報！</p>
       <div class="empty-actions">
-        <button id="emptyRosterBtn" class="btn btn-primary btn-lg">📋 立即匯入班級名單</button>
+        <button type="button" id="emptyRosterBtn" class="btn btn-primary btn-lg">立即匯入班級名單</button>
       </div>
     </section>
+  </section>
   </main>
 
   <!-- ==================== MODAL 1: Upload / Edit Student Presentation ==================== -->
   <div id="addEditModal" class="modal-backdrop hidden">
     <div class="modal-card modal-lg">
       <div class="modal-header">
-        <h2 id="modalFormTitle">📤 上傳 / 設定報告簡報</h2>
-        <button class="modal-close" data-close="addEditModal">✕</button>
+        <h2 id="modalFormTitle">上傳 / 設定報告簡報</h2>
+        <button type="button" class="modal-close" data-close="addEditModal" aria-label="關閉視窗">✕</button>
       </div>
 
       <form id="presentationForm" class="modal-body">
@@ -381,8 +378,8 @@
   <div id="rosterModal" class="modal-backdrop hidden">
     <div class="modal-card modal-lg">
       <div class="modal-header">
-        <h2 id="rosterModalTitle">📋 匯入 / 管理班級座號與姓名</h2>
-        <button class="modal-close" data-close="rosterModal">✕</button>
+        <h2 id="rosterModalTitle">匯入／管理班級座號與姓名</h2>
+        <button type="button" class="modal-close" data-close="rosterModal" aria-label="關閉視窗">✕</button>
       </div>
       <div class="modal-body">
         <p class="roster-intro">
@@ -446,29 +443,29 @@
   <div id="qrModal" class="modal-backdrop hidden">
     <div class="modal-card modal-qr">
       <div class="modal-header">
-        <h2>📱 掃描 QR Code 上傳報告簡報</h2>
-        <button class="modal-close" data-close="qrModal">✕</button>
+        <h2>掃描 QR Code 上傳報告簡報</h2>
+        <button type="button" class="modal-close" data-close="qrModal" aria-label="關閉視窗">✕</button>
       </div>
       <div class="modal-body qr-modal-body">
         <p class="qr-instruction" id="qrModalInstruction">請同學掃描下方 QR Code，即可直接進入該班級與科目上傳檔案或貼上連結：</p>
 
         <div id="largeQrContainer" class="large-qr-box"></div>
 
-        <select id="networkUrlSelect" class="url-select hidden"></select>
+        <select id="networkUrlSelect" class="url-select hidden" aria-label="選擇連線網址"></select>
 
         <div class="qr-url-banner">
           <code id="largeQrUrlText">正在建立跨網路公開上傳網址...</code>
-          <button id="modalCopyUrlBtn" class="btn btn-sm btn-primary">複製網址</button>
+          <button type="button" id="modalCopyUrlBtn" class="btn btn-sm btn-primary">複製網址</button>
         </div>
 
         <div class="tunnel-box">
           <div class="tunnel-info">
-            <strong>🌐 已啟用跨網路公開上傳網址（手機 4G/5G 或任何網路皆可直接掃碼）</strong>
+            <strong>已啟用跨網路公開上傳網址（手機 4G/5G 或任何網路皆可直接掃碼）</strong>
             <p>掃描上方 QR Code 後將自動跳轉至「同學簡報上傳介面」：</p>
           </div>
           <div class="tunnel-actions">
             <span id="tunnelStatusText" class="tunnel-status-text"></span>
-            <button id="toggleTunnelBtn" class="btn btn-sm btn-outline">🔄 重新整理跨網路通道</button>
+            <button type="button" id="toggleTunnelBtn" class="btn btn-sm btn-outline">重新整理跨網路通道</button>
           </div>
         </div>
       </div>
@@ -479,13 +476,13 @@
   <div id="lotteryModal" class="modal-backdrop hidden">
     <div class="modal-card modal-lg">
       <div class="modal-header">
-        <h2>🎲 報告順序抽籤機</h2>
-        <button class="modal-close" data-close="lotteryModal">✕</button>
+        <h2>報告順序抽籤機</h2>
+        <button type="button" class="modal-close" data-close="lotteryModal" aria-label="關閉視窗">✕</button>
       </div>
       <div class="modal-body lottery-body">
         <div class="lottery-tabs">
-          <button class="lottery-tab active" data-ltab="single">🎯 隨機抽出下一位報告者</button>
-          <button class="lottery-tab" data-ltab="shuffle">🔀 全班報告順序大洗牌</button>
+          <button type="button" class="lottery-tab active" data-ltab="single">隨機抽出下一位報告者</button>
+          <button type="button" class="lottery-tab" data-ltab="shuffle">全班報告順序大洗牌</button>
         </div>
 
         <!-- Tab 1: Pick single next group -->
@@ -503,8 +500,8 @@
           </div>
 
           <div class="lottery-actions">
-            <button id="spinSingleBtn" class="btn btn-lottery btn-xl">🎰 開始隨機抽選！</button>
-            <button id="startWinnerBtn" class="btn btn-primary btn-xl hidden">🚀 立即開啟他的簡報！</button>
+            <button type="button" id="spinSingleBtn" class="btn btn-lottery btn-xl">開始隨機抽選</button>
+            <button type="button" id="startWinnerBtn" class="btn btn-primary btn-xl hidden">立即開啟他的簡報</button>
           </div>
         </div>
 
@@ -514,12 +511,12 @@
           <div class="shuffle-options">
             <label class="checkbox-label">
               <input type="checkbox" id="shuffleKeepDoneFirst" checked />
-              <span>將「✅ 已上傳簡報」的人排在前面並隨機洗牌，「❌ 尚未上傳」排在後面</span>
+              <span>將「已上傳簡報」的人排在前面並隨機洗牌，「尚未上傳」排在後面</span>
             </label>
           </div>
           <div id="shufflePreviewList" class="shuffle-preview-list"></div>
           <div class="lottery-actions">
-            <button id="runShuffleBtn" class="btn btn-lottery btn-xl">🔀 立即隨機洗牌並套用順序</button>
+            <button type="button" id="runShuffleBtn" class="btn btn-lottery btn-xl">立即隨機洗牌並套用順序</button>
           </div>
         </div>
       </div>
@@ -530,8 +527,8 @@
   <div id="gdriveImportModal" class="modal-backdrop hidden">
     <div class="modal-card modal-lg">
       <div class="modal-header">
-        <h2>📂 綁定 Google 雲端資料夾（支援多個・自動同步更新）</h2>
-        <button class="modal-close" data-close="gdriveImportModal">✕</button>
+        <h2>綁定 Google 雲端資料夾（支援多個・自動同步更新）</h2>
+        <button type="button" class="modal-close" data-close="gdriveImportModal" aria-label="關閉視窗">✕</button>
       </div>
       <div class="modal-body">
         <p class="hint" style="margin-bottom: 12px;">
@@ -586,11 +583,11 @@
       </div>
 
       <div class="viewer-controls">
-        <button id="viewerReloadBtn" class="btn btn-xs btn-viewer" title="重新載入簡報畫面">🔄 重新載入</button>
-        <button id="viewerOpenNewTabBtn" class="btn btn-xs btn-viewer" title="若因權限無法內嵌顯示，可點此在新分頁開啟">↗️ 改用新分頁開啟</button>
-        <button id="viewerFullscreenBtn" class="btn btn-xs btn-viewer">⛶ 全螢幕 (F11)</button>
-        <button id="viewerCompleteNextBtn" class="btn btn-xs btn-success">✅ 完成報告並回清單</button>
-        <button id="viewerCloseBtn" class="btn btn-xs btn-danger">✕ 關閉預覽</button>
+        <button type="button" id="viewerReloadBtn" class="btn btn-xs btn-viewer" title="重新載入簡報畫面">重新載入</button>
+        <button type="button" id="viewerOpenNewTabBtn" class="btn btn-xs btn-viewer" title="若因權限無法內嵌顯示，可點此在新分頁開啟">改用新分頁開啟</button>
+        <button type="button" id="viewerFullscreenBtn" class="btn btn-xs btn-viewer">全螢幕 (F11)</button>
+        <button type="button" id="viewerCompleteNextBtn" class="btn btn-xs btn-success">完成報告並回清單</button>
+        <button type="button" id="viewerCloseBtn" class="btn btn-xs btn-danger">關閉預覽</button>
       </div>
     </div>
 

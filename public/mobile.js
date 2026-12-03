@@ -18,6 +18,10 @@
 
     mUploadView: document.getElementById('mUploadView'),
     mStatusView: document.getElementById('mStatusView'),
+    mLoadingState: document.getElementById('mLoadingState'),
+    mErrorState: document.getElementById('mErrorState'),
+    mErrorText: document.getElementById('mErrorText'),
+    mRetryBtn: document.getElementById('mRetryBtn'),
 
     mSuccessCard: document.getElementById('mSuccessCard'),
     mSuccessTitle: document.getElementById('mSuccessTitle'),
@@ -293,8 +297,13 @@
   }
 
   async function init() {
+    if (els.mLoadingState) els.mLoadingState.classList.remove('hidden');
+    if (els.mErrorState) els.mErrorState.classList.add('hidden');
+    if (els.mUploadView) els.mUploadView.classList.add('hidden');
+
     try {
       const infoRes = await fetch('/api/info');
+      if (!infoRes.ok) throw new Error('伺服器回應異常');
       const info = await infoRes.json();
 
       const params = new URLSearchParams(window.location.search);
@@ -322,19 +331,29 @@
       state.subjectId = sId || (info.subjects[0] && info.subjects[0].id) || '國文';
       state.topicId = tId;
 
-      els.mClassTag.textContent = `🏫 ${state.classId}`;
-      els.mSubjectTag.textContent = `📘 ${state.subjectId}`;
-      els.mTopicTag.textContent = state.topicId ? `📝 ${state.topicId}` : '未指定報告項目';
+      els.mClassTag.textContent = state.classId;
+      els.mSubjectTag.textContent = state.subjectId;
+      els.mTopicTag.textContent = state.topicId || '未指定報告項目';
 
       if (!state.topicId) {
-        showToast('⚠️ 講台電腦尚未選擇報告項目，請先請老師開啟報告頁面');
+        if (els.mLoadingState) els.mLoadingState.classList.add('hidden');
+        if (els.mErrorState) {
+          els.mErrorText.textContent = '講台電腦尚未開啟報告項目，請先請老師在講台選擇報告後重新整理。';
+          els.mErrorState.classList.remove('hidden');
+        }
         return;
       }
 
       await loadBoardData(false);
+      if (els.mLoadingState) els.mLoadingState.classList.add('hidden');
+      if (els.mUploadView) els.mUploadView.classList.remove('hidden');
       connectSSE();
     } catch (err) {
-      showToast('⚠️ 無法連線伺服器，請重新掃描 QR Code');
+      if (els.mLoadingState) els.mLoadingState.classList.add('hidden');
+      if (els.mErrorState) {
+        els.mErrorText.textContent = '無法連線伺服器，請確認網路連線後點擊下方重新連線。';
+        els.mErrorState.classList.remove('hidden');
+      }
     }
   }
 
@@ -598,6 +617,10 @@
   els.mGoStatusBtn.addEventListener('click', () => {
     switchMainTab('status');
   });
+
+  if (els.mRetryBtn) {
+    els.mRetryBtn.addEventListener('click', init);
+  }
 
   init();
 })();

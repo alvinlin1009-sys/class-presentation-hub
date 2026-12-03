@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>手機上傳簡報 — 班級報告彙整</title>
   <link rel="stylesheet" href="/mobile.css" />
 </head>
@@ -11,8 +11,8 @@
     <!-- Mobile Header -->
     <header class="m-header">
       <div class="m-header-top">
-        <span class="m-brand">📱 同學簡報上傳</span>
-        <span id="mLiveBadge" class="m-live-badge">● 即時連線</span>
+        <h1 class="m-brand">同學簡報上傳</h1>
+        <span id="mLiveBadge" class="m-live-badge">即時連線</span>
       </div>
       <div class="m-context-bar" id="mContextBar">
         <span id="mClassTag" class="m-pill">載入中...</span>
@@ -22,26 +22,38 @@
     </header>
 
     <!-- Tab Switcher: Upload vs Class Status -->
-    <nav class="m-nav-tabs">
-      <button type="button" class="m-nav-tab active" data-mtab="upload">📤 上傳我的簡報</button>
-      <button type="button" class="m-nav-tab" data-mtab="status">📋 全班繳交狀態 (<span id="mSubmittedCount">0/0</span>)</button>
+    <nav class="m-nav-tabs" aria-label="手機端頁面切換">
+      <button type="button" class="m-nav-tab active" data-mtab="upload">上傳我的簡報</button>
+      <button type="button" class="m-nav-tab" data-mtab="status">全班繳交狀態 (<span id="mSubmittedCount">0/0</span>)</button>
     </nav>
 
-    <!-- View 1: Mobile Upload Form -->
-    <main id="mUploadView" class="m-main">
-      <!-- Success Banner (shown right after submit) -->
-      <section id="mSuccessCard" class="m-card m-success-card hidden">
-        <div class="m-success-icon">🎉</div>
-        <h2 id="mSuccessTitle">簡報上傳成功！</h2>
-        <p id="mSuccessDesc" class="m-success-desc"></p>
-        <div class="m-success-actions">
-          <button type="button" id="mEditAgainBtn" class="m-btn m-btn-outline">🔄 修改 / 重傳簡報</button>
-          <button type="button" id="mGoStatusBtn" class="m-btn m-btn-primary">📋 查看全班狀態</button>
-        </div>
+    <main class="m-main-shell">
+      <!-- Loading State -->
+      <section id="mLoadingState" class="m-card m-state-card">
+        <div class="m-spinner" aria-hidden="true"></div>
+        <p class="m-state-text">正在載入班級與報告名單...</p>
       </section>
 
-      <!-- Main Form Card -->
-      <form id="mUploadForm" class="m-form">
+      <!-- Error State -->
+      <section id="mErrorState" class="m-card m-state-card hidden">
+        <p id="mErrorText" class="m-state-text m-state-error">無法連線伺服器，請確認網路後重試。</p>
+        <button type="button" id="mRetryBtn" class="m-btn m-btn-outline">重新連線</button>
+      </section>
+
+      <!-- View 1: Mobile Upload Form -->
+      <section id="mUploadView" class="m-main hidden">
+        <!-- Success Banner (shown right after submit) -->
+        <div id="mSuccessCard" class="m-card m-success-card hidden">
+          <h2 id="mSuccessTitle">簡報上傳成功！</h2>
+          <p id="mSuccessDesc" class="m-success-desc"></p>
+          <div class="m-success-actions">
+            <button type="button" id="mEditAgainBtn" class="m-btn m-btn-outline">修改 / 重傳簡報</button>
+            <button type="button" id="mGoStatusBtn" class="m-btn m-btn-primary">查看全班狀態</button>
+          </div>
+        </div>
+
+        <!-- Main Form Card -->
+        <form id="mUploadForm" class="m-form">
         <!-- 1. Student Selector -->
         <section class="m-card">
           <label class="m-label" for="mStudentSelect">1. 選擇你的座號與姓名 <span class="m-req">*</span></label>
@@ -126,20 +138,21 @@
         </section>
 
         <button type="submit" id="mSubmitBtn" class="m-btn m-btn-primary m-submit-btn">
-          ✅ 確認上傳並送出
+          確認上傳並送出
         </button>
       </form>
-    </main>
+      </section>
 
-    <!-- View 2: Class Submission Status List -->
-    <main id="mStatusView" class="m-main hidden">
-      <section class="m-card">
-        <div class="m-status-summary">
-          <div class="m-stat-pill">已上傳 <strong id="mStatSub">0</strong></div>
-          <div class="m-stat-pill warn">未上傳 <strong id="mStatUnsub">0</strong></div>
-          <div class="m-stat-pill done">已完成 <strong id="mStatDone">0</strong></div>
+      <!-- View 2: Class Submission Status List -->
+      <section id="mStatusView" class="m-main hidden">
+        <div class="m-card">
+          <div class="m-status-summary">
+            <div class="m-stat-pill">已上傳 <strong id="mStatSub">0</strong></div>
+            <div class="m-stat-pill warn">未上傳 <strong id="mStatUnsub">0</strong></div>
+            <div class="m-stat-pill done">已完成 <strong id="mStatDone">0</strong></div>
+          </div>
+          <div id="mRosterList" class="m-roster-list"></div>
         </div>
-        <div id="mRosterList" class="m-roster-list"></div>
       </section>
     </main>
   </div>

@@ -595,32 +595,36 @@
       .map((cls) => {
         const canDelete = state.classes.length > 1;
         return `
-          <div class="selector-item" data-select-class="${escapeHtml(cls.id)}">
+          <div class="selector-item">
             <div class="selector-card-actions">
-              <button class="selector-rename-btn" data-rename-class="${escapeHtml(
+              <button type="button" class="selector-rename-btn" data-rename-class="${escapeHtml(
                 cls.id
-              )}" title="重新命名此班級">✏️</button>
+              )}" aria-label="重新命名 ${escapeHtml(cls.name)}" title="重新命名此班級">✏️</button>
               ${
                 canDelete
-                  ? `<button class="selector-delete-btn" data-delete-class="${escapeHtml(
+                  ? `<button type="button" class="selector-delete-btn" data-delete-class="${escapeHtml(
                       cls.id
-                    )}" title="刪除此班級">✕</button>`
+                    )}" aria-label="刪除 ${escapeHtml(cls.name)}" title="刪除此班級">✕</button>`
                   : ''
               }
             </div>
-            <div class="selector-icon">🏫</div>
-            <div class="selector-name">${escapeHtml(cls.name)}</div>
-            <div class="selector-meta">👥 全班 ${cls.count || 0} 人</div>
+            <button type="button" class="selector-card-btn" data-select-class="${escapeHtml(cls.id)}">
+              <div class="selector-icon" aria-hidden="true">🏫</div>
+              <div class="selector-name">${escapeHtml(cls.name)}</div>
+              <div class="selector-meta">全班 ${cls.count || 0} 人</div>
+            </button>
           </div>
         `;
       })
       .join('');
 
     const addBtnHtml = `
-      <div class="selector-item add-new-card" id="addNewClassCardBtn">
-        <div class="selector-icon">➕</div>
-        <div class="selector-name">新增其他班級</div>
-        <div class="selector-meta">建立新班級與名單</div>
+      <div class="selector-item add-new-card">
+        <button type="button" class="selector-card-btn" id="addNewClassCardBtn">
+          <div class="selector-icon" aria-hidden="true">➕</div>
+          <div class="selector-name">新增其他班級</div>
+          <div class="selector-meta">建立新班級與名單</div>
+        </button>
       </div>
     `;
 
@@ -639,35 +643,39 @@
         );
         const topicCount = subData.topicCount || 0;
         const hasUploads = totalSubmittedAcrossTopics > 0;
-        const metaText = topicCount > 0 ? `📝 ${topicCount} 個報告項目` : '尚未建立報告';
+        const metaText = topicCount > 0 ? `${topicCount} 個報告項目` : '尚未建立報告';
 
         return `
-          <div class="selector-item" data-select-subject="${escapeHtml(sub.id)}">
+          <div class="selector-item">
             <div class="selector-card-actions">
-              <button class="selector-rename-btn" data-rename-subject="${escapeHtml(
+              <button type="button" class="selector-rename-btn" data-rename-subject="${escapeHtml(
                 sub.id
-              )}" title="重新命名此科目">✏️</button>
+              )}" aria-label="重新命名 ${escapeHtml(sub.name)}" title="重新命名此科目">✏️</button>
               ${
                 !sub.isDefault
-                  ? `<button class="selector-delete-btn" data-delete-subject="${escapeHtml(
+                  ? `<button type="button" class="selector-delete-btn" data-delete-subject="${escapeHtml(
                       sub.id
-                    )}" title="刪除此自訂科目">✕</button>`
+                    )}" aria-label="刪除 ${escapeHtml(sub.name)}" title="刪除此自訂科目">✕</button>`
                   : ''
               }
             </div>
-            <div class="selector-icon">${escapeHtml(sub.icon || '📘')}</div>
-            <div class="selector-name">${escapeHtml(sub.name)}</div>
-            <div class="selector-meta ${hasUploads ? 'has-uploads' : ''}">${metaText}</div>
+            <button type="button" class="selector-card-btn" data-select-subject="${escapeHtml(sub.id)}">
+              <div class="selector-icon" aria-hidden="true">${escapeHtml(sub.icon || '📘')}</div>
+              <div class="selector-name">${escapeHtml(sub.name)}</div>
+              <div class="selector-meta ${hasUploads ? 'has-uploads' : ''}">${metaText}</div>
+            </button>
           </div>
         `;
       })
       .join('');
 
     const addSubjectHtml = `
-      <div class="selector-item add-new-card" id="addNewSubjectCardBtn">
-        <div class="selector-icon">➕</div>
-        <div class="selector-name">新增其他科目</div>
-        <div class="selector-meta">自訂科目名稱</div>
+      <div class="selector-item add-new-card">
+        <button type="button" class="selector-card-btn" id="addNewSubjectCardBtn">
+          <div class="selector-icon" aria-hidden="true">➕</div>
+          <div class="selector-name">新增其他科目</div>
+          <div class="selector-meta">自訂科目名稱</div>
+        </button>
       </div>
     `;
 
@@ -686,32 +694,36 @@
       .map((topic) => {
         const hasUploads = topic.submitted > 0;
         const metaText = hasUploads
-          ? `✅ 已上傳 ${topic.submitted} / ${topic.total} 人`
+          ? `已上傳 ${topic.submitted} / ${topic.total} 人`
           : `尚未上傳 (0 / ${topic.total} 人)`;
 
         return `
-          <div class="selector-item" data-select-topic="${escapeHtml(topic.id)}">
+          <div class="selector-item">
             <div class="selector-card-actions">
-              <button class="selector-rename-btn" data-rename-topic="${escapeHtml(
+              <button type="button" class="selector-rename-btn" data-rename-topic="${escapeHtml(
                 topic.id
-              )}" title="重新命名此報告項目">✏️</button>
-              <button class="selector-delete-btn" data-delete-topic="${escapeHtml(
+              )}" aria-label="重新命名 ${escapeHtml(topic.name)}" title="重新命名此報告項目">✏️</button>
+              <button type="button" class="selector-delete-btn" data-delete-topic="${escapeHtml(
                 topic.id
-              )}" title="刪除此報告項目">✕</button>
+              )}" aria-label="刪除 ${escapeHtml(topic.name)}" title="刪除此報告項目">✕</button>
             </div>
-            <div class="selector-icon">📝</div>
-            <div class="selector-name">${escapeHtml(topic.name)}</div>
-            <div class="selector-meta ${hasUploads ? 'has-uploads' : ''}">${metaText}</div>
+            <button type="button" class="selector-card-btn" data-select-topic="${escapeHtml(topic.id)}">
+              <div class="selector-icon" aria-hidden="true">📝</div>
+              <div class="selector-name">${escapeHtml(topic.name)}</div>
+              <div class="selector-meta ${hasUploads ? 'has-uploads' : ''}">${metaText}</div>
+            </button>
           </div>
         `;
       })
       .join('');
 
     const addTopicHtml = `
-      <div class="selector-item add-new-card" id="addNewTopicCardBtn">
-        <div class="selector-icon">➕</div>
-        <div class="selector-name">新增報告項目</div>
-        <div class="selector-meta">點此或於下方輸入建立新報告</div>
+      <div class="selector-item add-new-card">
+        <button type="button" class="selector-card-btn" id="addNewTopicCardBtn">
+          <div class="selector-icon" aria-hidden="true">➕</div>
+          <div class="selector-name">新增報告項目</div>
+          <div class="selector-meta">點此建立新的報告項目</div>
+        </button>
       </div>
     `;
 
@@ -720,9 +732,15 @@
 
   // ==================== Server Sync & Info ====================
   async function fetchServerInfo() {
+    const loadingBanner = document.getElementById('globalLoadingBanner');
+    const errorBanner = document.getElementById('globalErrorBanner');
+    if (loadingBanner) loadingBanner.classList.remove('hidden');
+    if (errorBanner) errorBanner.classList.add('hidden');
     try {
       const res = await fetch('/api/info');
+      if (!res.ok) throw new Error('伺服器回應異常');
       const data = await res.json();
+      if (loadingBanner) loadingBanner.classList.add('hidden');
       state.serverInfo = data;
       if (Array.isArray(data.classes) && data.classes.length > 0) {
         state.classes = data.classes;
@@ -787,6 +805,8 @@
       }
     } catch (err) {
       console.error('Failed to fetch server info:', err);
+      if (loadingBanner) loadingBanner.classList.add('hidden');
+      if (errorBanner) errorBanner.classList.remove('hidden');
     }
   }
 
@@ -2934,6 +2954,30 @@
     });
 
     els.viewerCloseBtn.addEventListener('click', closeFullscreenViewer);
+
+    const globalRetryBtn = document.getElementById('globalRetryBtn');
+    if (globalRetryBtn) {
+      globalRetryBtn.addEventListener('click', fetchServerInfo);
+    }
+
+    // Escape key closes open viewer or modals (R-26 / R-32)
+    document.addEventListener('keydown', (e) => {
+      if (e.key !== 'Escape') return;
+      if (els.viewerOverlay && !els.viewerOverlay.classList.contains('hidden')) {
+        closeFullscreenViewer();
+        return;
+      }
+      const modals = [
+        els.addEditModal,
+        els.rosterModal,
+        els.qrModal,
+        els.lotteryModal,
+        document.getElementById('gdriveImportModal')
+      ];
+      modals.forEach((m) => {
+        if (m && !m.classList.contains('hidden')) m.classList.add('hidden');
+      });
+    });
   }
 
   // ==================== Initialize ====================
