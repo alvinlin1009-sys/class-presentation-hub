@@ -45,15 +45,15 @@
     currentTopicId: '',
     classes: [{ id: '204班', name: '204班', count: 35 }],
     subjects: [
-      { id: '國文', name: '國文', icon: '📖', isDefault: true },
-      { id: '英文', name: '英文', icon: '🔤', isDefault: true },
-      { id: '數學', name: '數學', icon: '📐', isDefault: true },
-      { id: '地理', name: '地理', icon: '🌍', isDefault: true },
-      { id: '歷史', name: '歷史', icon: '🏛️', isDefault: true },
-      { id: '公民', name: '公民', icon: '⚖️', isDefault: true },
-      { id: '化學', name: '化學', icon: '🧪', isDefault: true },
-      { id: '物理', name: '物理', icon: '⚡', isDefault: true },
-      { id: '生物', name: '生物', icon: '🧬', isDefault: true }
+      { id: '國文', name: '國文', icon: '國', isDefault: true },
+      { id: '英文', name: '英文', icon: 'EN', isDefault: true },
+      { id: '數學', name: '數學', icon: '數', isDefault: true },
+      { id: '地理', name: '地理', icon: '地', isDefault: true },
+      { id: '歷史', name: '歷史', icon: '歷', isDefault: true },
+      { id: '公民', name: '公民', icon: '公', isDefault: true },
+      { id: '化學', name: '化學', icon: '化', isDefault: true },
+      { id: '物理', name: '物理', icon: '物', isDefault: true },
+      { id: '生物', name: '生物', icon: '生', isDefault: true }
     ],
     hierarchySummary: {},
     presentations: [],
@@ -354,70 +354,84 @@
     };
   }
 
+  const SVG_ICONS = {
+    edit: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>',
+    plus: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>',
+    folder: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg>',
+    doc: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg>',
+    slides: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>',
+    upload: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>',
+    download: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>',
+    external: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>',
+    fullscreen: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>',
+    trash: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>'
+  };
+
+  function getSubjectMonogram(sub) {
+    const raw = (sub && sub.name ? sub.name : '').trim();
+    if (!raw) return '科';
+    if (/^[A-Za-z]/.test(raw)) return raw.slice(0, 2).toUpperCase();
+    return Array.from(raw)[0];
+  }
+
   function getTypeMeta(item) {
     switch (item.type) {
       case 'canva':
         return {
           badgeClass: 'type-canva',
-          icon: '🎨',
           label: 'Canva 簡報',
           btnClass: 'launch-canva',
-          btnText: item.openMode === 'newtab' ? '🎨 開啟 Canva 新分頁播放' : '🎨 全螢幕開啟 Canva 簡報'
+          btnText: item.openMode === 'newtab' ? '開啟 Canva 新分頁播放' : '全螢幕開啟 Canva 簡報'
         };
       case 'gslides':
         return {
           badgeClass: 'type-gslides',
-          icon: '📊',
           label: 'Google 簡報',
           btnClass: 'launch-gslides',
-          btnText: '📊 用 Google 簡報開啟'
+          btnText: '用 Google 簡報開啟'
         };
       case 'pdf':
         return {
           badgeClass: 'type-pdf',
-          icon: '📄',
           label: 'PDF 簡報檔',
           btnClass: 'launch-pdf',
-          btnText: item.openMode === 'newtab' ? '📄 新分頁開啟 PDF 簡報' : '📄 全螢幕開啟 PDF 簡報'
+          btnText: item.openMode === 'newtab' ? '新分頁開啟 PDF 簡報' : '全螢幕開啟 PDF 簡報'
         };
       case 'pptx':
         return {
           badgeClass: 'type-pptx',
-          icon: '🟧',
-          label: 'PowerPoint 檔',
+          label: 'PowerPoint',
           btnClass: 'launch-pptx',
-          btnText: '📊 用 Google 簡報開啟'
+          btnText: '用 Google 簡報開啟'
         };
       case 'file':
         return {
           badgeClass: 'type-file',
-          icon: '📁',
           label: '已上傳檔案',
           btnClass: '',
-          btnText: '🚀 開啟簡報檔案'
+          btnText: '開啟簡報檔案'
         };
       default:
         return {
           badgeClass: 'type-link',
-          icon: '🔗',
           label: '雲端連結',
           btnClass: '',
-          btnText: item.openMode === 'newtab' ? '🔗 新分頁開啟簡報連結' : '🔗 全螢幕開啟簡報'
+          btnText: item.openMode === 'newtab' ? '新分頁開啟簡報連結' : '全螢幕開啟簡報'
         };
     }
   }
 
   function getStatusMeta(item) {
     if (!item.hasSubmitted || item.status === 'unsubmitted') {
-      return { label: '❌ 尚未上傳', cls: 'unsubmitted' };
+      return { label: '尚未上傳', cls: 'unsubmitted' };
     }
     if (item.status === 'presenting') {
-      return { label: '🎙️ 報告進行中', cls: 'presenting' };
+      return { label: '進行中', cls: 'presenting' };
     }
     if (item.status === 'done') {
-      return { label: '✅ 已完成報告', cls: 'done' };
+      return { label: '已完成', cls: 'done' };
     }
-    return { label: '📥 已上傳・待報告', cls: 'pending' };
+    return { label: '待報告', cls: 'pending' };
   }
 
   function getDisplayTopic(item) {
@@ -494,18 +508,15 @@
     els.boardHeaderActions.classList.toggle('hidden', stepName !== 'board');
     els.navBreadcrumb.classList.toggle('hidden', stepName === 'class');
 
-    const subObj = state.subjects.find((s) => s.id === state.currentSubjectId);
-    const subIcon = subObj ? subObj.icon : '📘';
-
     if (stepName === 'class') {
       els.sessionTitleDisplay.textContent = '班級報告彙整中心';
-      els.headerSubtitleText.textContent = 'Step 1：請先選擇要進行報告的班級';
+      els.headerSubtitleText.textContent = '步驟 1：選擇要進行報告的班級';
       renderClassGrid();
     } else if (stepName === 'subject') {
       els.sessionTitleDisplay.textContent = '班級報告彙整中心';
-      els.headerSubtitleText.textContent = 'Step 2：請選擇報告科目（國英數地歷公化物生或自訂科目）';
+      els.headerSubtitleText.textContent = '步驟 2：選擇報告科目或建立自訂科目';
       els.selectedClassLabel.textContent = state.currentClassId;
-      els.switchClassBtn.textContent = `🏫 ${state.currentClassId}`;
+      els.switchClassBtn.textContent = state.currentClassId;
       els.breadcrumbSep1.classList.add('hidden');
       els.switchSubjectBtn.classList.add('hidden');
       els.breadcrumbSep2.classList.add('hidden');
@@ -513,11 +524,11 @@
       renderSubjectGrid();
     } else if (stepName === 'topic') {
       els.sessionTitleDisplay.textContent = '班級報告彙整中心';
-      els.headerSubtitleText.textContent = 'Step 3：請選擇該科目的報告項目（可建立多個不同報告）';
-      els.selectedTopicPathLabel.textContent = `${state.currentClassId} ▸ ${subIcon} ${state.currentSubjectId}`;
-      els.switchClassBtn.textContent = `🏫 ${state.currentClassId}`;
+      els.headerSubtitleText.textContent = '步驟 3：選擇或建立本次報告項目';
+      els.selectedTopicPathLabel.textContent = `${state.currentClassId} / ${state.currentSubjectId}`;
+      els.switchClassBtn.textContent = state.currentClassId;
       els.breadcrumbSep1.classList.remove('hidden');
-      els.switchSubjectBtn.textContent = `${subIcon} ${state.currentSubjectId}`;
+      els.switchSubjectBtn.textContent = state.currentSubjectId;
       els.switchSubjectBtn.classList.remove('hidden');
       els.breadcrumbSep2.classList.add('hidden');
       els.switchTopicBtn.classList.add('hidden');
@@ -525,13 +536,13 @@
     } else if (stepName === 'board') {
       els.sessionTitleDisplay.textContent = '班級報告彙整中心';
       els.headerSubtitleText.textContent =
-        '點選自己的座號與姓名即可上傳 PDF / PPTX 或貼上 Canva / Google 簡報，上台一鍵開啟';
-      els.switchClassBtn.textContent = `🏫 ${state.currentClassId}`;
+        '點選座號姓名即可上傳 PDF / PPTX 或貼上 Canva / Google 簡報，講台一鍵播放';
+      els.switchClassBtn.textContent = state.currentClassId;
       els.breadcrumbSep1.classList.remove('hidden');
-      els.switchSubjectBtn.textContent = `${subIcon} ${state.currentSubjectId}`;
+      els.switchSubjectBtn.textContent = state.currentSubjectId;
       els.switchSubjectBtn.classList.remove('hidden');
       els.breadcrumbSep2.classList.remove('hidden');
-      els.switchTopicBtn.textContent = `📝 ${state.currentTopicId}`;
+      els.switchTopicBtn.textContent = state.currentTopicId;
       els.switchTopicBtn.classList.remove('hidden');
       renderQrCodes();
       renderAll();
@@ -599,7 +610,7 @@
             <div class="selector-card-actions">
               <button type="button" class="selector-rename-btn" data-rename-class="${escapeHtml(
                 cls.id
-              )}" aria-label="重新命名 ${escapeHtml(cls.name)}" title="重新命名此班級">✏️</button>
+              )}" aria-label="重新命名 ${escapeHtml(cls.name)}" title="重新命名此班級">${SVG_ICONS.edit}</button>
               ${
                 canDelete
                   ? `<button type="button" class="selector-delete-btn" data-delete-class="${escapeHtml(
@@ -609,7 +620,7 @@
               }
             </div>
             <button type="button" class="selector-card-btn" data-select-class="${escapeHtml(cls.id)}">
-              <div class="selector-icon" aria-hidden="true">🏫</div>
+              <div class="selector-icon" aria-hidden="true">${SVG_ICONS.folder}</div>
               <div class="selector-name">${escapeHtml(cls.name)}</div>
               <div class="selector-meta">全班 ${cls.count || 0} 人</div>
             </button>
@@ -621,7 +632,7 @@
     const addBtnHtml = `
       <div class="selector-item add-new-card">
         <button type="button" class="selector-card-btn" id="addNewClassCardBtn">
-          <div class="selector-icon" aria-hidden="true">➕</div>
+          <div class="selector-icon" aria-hidden="true">${SVG_ICONS.plus}</div>
           <div class="selector-name">新增其他班級</div>
           <div class="selector-meta">建立新班級與名單</div>
         </button>
@@ -650,7 +661,7 @@
             <div class="selector-card-actions">
               <button type="button" class="selector-rename-btn" data-rename-subject="${escapeHtml(
                 sub.id
-              )}" aria-label="重新命名 ${escapeHtml(sub.name)}" title="重新命名此科目">✏️</button>
+              )}" aria-label="重新命名 ${escapeHtml(sub.name)}" title="重新命名此科目">${SVG_ICONS.edit}</button>
               ${
                 !sub.isDefault
                   ? `<button type="button" class="selector-delete-btn" data-delete-subject="${escapeHtml(
@@ -660,7 +671,7 @@
               }
             </div>
             <button type="button" class="selector-card-btn" data-select-subject="${escapeHtml(sub.id)}">
-              <div class="selector-icon" aria-hidden="true">${escapeHtml(sub.icon || '📘')}</div>
+              <div class="selector-icon" aria-hidden="true">${escapeHtml(getSubjectMonogram(sub))}</div>
               <div class="selector-name">${escapeHtml(sub.name)}</div>
               <div class="selector-meta ${hasUploads ? 'has-uploads' : ''}">${metaText}</div>
             </button>
@@ -672,7 +683,7 @@
     const addSubjectHtml = `
       <div class="selector-item add-new-card">
         <button type="button" class="selector-card-btn" id="addNewSubjectCardBtn">
-          <div class="selector-icon" aria-hidden="true">➕</div>
+          <div class="selector-icon" aria-hidden="true">${SVG_ICONS.plus}</div>
           <div class="selector-name">新增其他科目</div>
           <div class="selector-meta">自訂科目名稱</div>
         </button>
@@ -702,13 +713,13 @@
             <div class="selector-card-actions">
               <button type="button" class="selector-rename-btn" data-rename-topic="${escapeHtml(
                 topic.id
-              )}" aria-label="重新命名 ${escapeHtml(topic.name)}" title="重新命名此報告項目">✏️</button>
+              )}" aria-label="重新命名 ${escapeHtml(topic.name)}" title="重新命名此報告項目">${SVG_ICONS.edit}</button>
               <button type="button" class="selector-delete-btn" data-delete-topic="${escapeHtml(
                 topic.id
               )}" aria-label="刪除 ${escapeHtml(topic.name)}" title="刪除此報告項目">✕</button>
             </div>
             <button type="button" class="selector-card-btn" data-select-topic="${escapeHtml(topic.id)}">
-              <div class="selector-icon" aria-hidden="true">📝</div>
+              <div class="selector-icon" aria-hidden="true">${SVG_ICONS.doc}</div>
               <div class="selector-name">${escapeHtml(topic.name)}</div>
               <div class="selector-meta ${hasUploads ? 'has-uploads' : ''}">${metaText}</div>
             </button>
@@ -720,7 +731,7 @@
     const addTopicHtml = `
       <div class="selector-item add-new-card">
         <button type="button" class="selector-card-btn" id="addNewTopicCardBtn">
-          <div class="selector-icon" aria-hidden="true">➕</div>
+          <div class="selector-icon" aria-hidden="true">${SVG_ICONS.plus}</div>
           <div class="selector-name">新增報告項目</div>
           <div class="selector-meta">點此建立新的報告項目</div>
         </button>
@@ -855,12 +866,12 @@
     }
 
     if (!baseUrl) {
-      els.miniQrUrl.textContent = '⏳ 正在產生跨網路公開上傳網址...';
-      els.largeQrUrlText.textContent = '⏳ 正在建立跨網路公開上傳網址，請稍候約 2 秒...';
+      els.miniQrUrl.textContent = '正在產生跨網路公開上傳網址...';
+      els.largeQrUrlText.textContent = '正在建立跨網路公開上傳網址，請稍候約 2 秒...';
       els.miniQrContainer.innerHTML =
-        '<div style="display:flex;align-items:center;justify-content:center;width:88px;height:88px;font-size:0.75rem;color:#64748b;text-align:center;">連線公開通道中...</div>';
+        '<span style="display:flex;align-items:center;justify-content:center;width:72px;height:72px;font-size:0.72rem;color:#5d5b54;text-align:center;">連線中...</span>';
       els.largeQrContainer.innerHTML =
-        '<div style="display:flex;align-items:center;justify-content:center;width:232px;height:232px;font-size:0.95rem;color:#64748b;text-align:center;">🌐 正在連線跨網路公開上傳通道...</div>';
+        '<div style="display:flex;align-items:center;justify-content:center;width:232px;height:232px;font-size:0.9rem;color:#5d5b54;text-align:center;">正在連線跨網路公開上傳通道...</div>';
       return;
     }
 
@@ -881,15 +892,15 @@
     const { tunnel, isCloudHosted } = state.serverInfo;
     if (isCloudHosted) {
       els.toggleTunnelBtn.classList.add('hidden');
-      els.tunnelStatusText.textContent = `✅ 已部署為雲端公開網站：${window.location.origin}`;
+      els.tunnelStatusText.textContent = `已部署為雲端公開網站：${window.location.origin}`;
       return;
     }
     if (!tunnel) return;
     if (tunnel.tunnelStatus === 'running' && tunnel.tunnelUrl) {
-      els.toggleTunnelBtn.textContent = '🔄 重新整理跨網路通道';
-      els.tunnelStatusText.textContent = `✅ 公開上傳通道已就緒：${tunnel.tunnelUrl}`;
+      els.toggleTunnelBtn.textContent = '重新整理跨網路通道';
+      els.tunnelStatusText.textContent = `公開上傳通道已就緒：${tunnel.tunnelUrl}`;
     } else {
-      els.toggleTunnelBtn.textContent = '⏳ 正在連線公開通道...';
+      els.toggleTunnelBtn.textContent = '正在連線公開通道...';
       els.tunnelStatusText.textContent = tunnel.tunnelError || '正在自動建立跨網路公開上傳網址...';
     }
   }
@@ -928,12 +939,12 @@
 
           if (data.type === 'submitted' && data.payload) {
             const seatTag = data.payload.groupOrSeat ? `[${data.payload.groupOrSeat}] ` : '';
-            showToast(`✅ ${seatTag}${data.payload.presenterName} 已完成簡報上傳！`);
+            showToast(`${seatTag}${data.payload.presenterName} 已完成簡報上傳`);
           }
           if (data.type === 'reordered' && data.payload && data.payload.isLottery) {
             state.sortBy = 'order';
             els.sortSelect.value = 'order';
-            showToast('🎲 已更新全班抽籤報告順序！');
+            showToast('已更新全班抽籤報告順序');
           }
           renderAll();
         } else if (data.type === 'roster_updated' && data.classId === state.currentClassId) {
@@ -944,7 +955,7 @@
               state.currentTopicId
             ).then(renderAll);
           }
-          showToast('📋 班級座號與姓名名單已更新！');
+          showToast('班級座號與姓名名單已更新');
         }
 
         if (state.currentStep === 'class') {
@@ -961,9 +972,9 @@
 
     evtSource.onerror = () => {
       els.liveIndicator.innerHTML =
-        '<span class="pulse-dot" style="background:#f59e0b"></span> 重新連線中...';
+        '<span class="pulse-dot" aria-hidden="true"></span>重新連線中';
       setTimeout(() => {
-        els.liveIndicator.innerHTML = '<span class="pulse-dot"></span> 即時同步中';
+        els.liveIndicator.innerHTML = '<span class="pulse-dot" aria-hidden="true"></span>即時同步';
       }, 3000);
     };
   }
@@ -976,7 +987,7 @@
 
   function renderHeaderAndStats() {
     if (state.currentStep === 'board') {
-      document.title = `${state.currentClassId} ${state.currentSubjectId} (${state.currentTopicId}) — 報告彙整中心`;
+      document.title = `${state.currentClassId} ${state.currentSubjectId} (${state.currentTopicId})・報告彙整中心`;
     }
 
     const total = state.presentations.length;
@@ -1010,13 +1021,13 @@
     const currentItem = state.presentations.find((p) => p.status === 'presenting');
     if (currentItem) {
       const seatTag = currentItem.groupOrSeat ? `[${currentItem.groupOrSeat}] ` : '';
-      els.currentPresentingBanner.innerHTML = `🎙️ 正在報告：<strong>${escapeHtml(
+      els.currentPresentingBanner.innerHTML = `正在報告：<strong>${escapeHtml(
         seatTag + currentItem.presenterName
       )}</strong>`;
     } else if (total > 0 && done === total) {
-      els.currentPresentingBanner.innerHTML = '🎉 全班報告皆已完成！';
+      els.currentPresentingBanner.innerHTML = '<strong>全班報告已完成</strong>';
     } else {
-      els.currentPresentingBanner.textContent = '🎓 上台報告完成進度';
+      els.currentPresentingBanner.textContent = '上台報告進度';
     }
 
     const reportPct = total > 0 ? Math.round((done / total) * 100) : 0;
@@ -1086,8 +1097,8 @@
 
     if (list.length === 0) {
       els.presentationsContainer.innerHTML = `
-        <div style="grid-column: 1 / -1; text-align: center; padding: 40px; color: #64748b; background: #fff; border-radius: 12px; border: 1px solid #e2e8f0;">
-          找不到符合篩選條件的同學或簡報項目
+        <div class="empty-state" style="grid-column: 1 / -1; padding: 36px 20px; margin-top: 0;">
+          <p style="margin-bottom: 0;">找不到符合目前篩選或搜尋條件的同學簡報項目。</p>
         </div>
       `;
       return;
@@ -1105,7 +1116,7 @@
               <div>
                 <div class="card-top">
                   <div class="card-badges">
-                    <span class="order-badge" title="拖曳卡片可調整報告順序">順序 #${item.order || idx + 1}</span>
+                    <span class="order-badge" title="拖曳卡片可調整報告順序">#${item.order || idx + 1}</span>
                   </div>
                   <span class="status-pill unsubmitted">${statusMeta.label}</span>
                 </div>
@@ -1116,21 +1127,22 @@
                 </div>
 
                 <div class="card-body">
-                  <div class="pres-unsubmitted-hint">尚未上傳簡報檔案或連結</div>
+                  <div class="pres-unsubmitted-hint">尚未上傳簡報檔案或雲端連結</div>
                 </div>
               </div>
 
               <div class="card-launch-area">
-                <button class="btn-upload-slot" data-action="upload-for-student" data-id="${item.id}">
-                  <span>📤 點此上傳檔案 / 貼上簡報連結</span>
+                <button type="button" class="btn-upload-slot" data-action="upload-for-student" data-id="${item.id}">
+                  ${SVG_ICONS.upload}
+                  <span>上傳檔案／貼上連結</span>
                 </button>
 
                 <div class="card-sub-actions">
                   <div class="sub-btn-group">
-                    <button class="sub-btn" data-action="upload-for-student" data-id="${item.id}">✏️ 設定</button>
+                    <button type="button" class="sub-btn" data-action="upload-for-student" data-id="${item.id}">${SVG_ICONS.edit} 設定</button>
                   </div>
                   <div class="sub-btn-group">
-                    <button class="sub-btn danger" data-action="delete" data-id="${item.id}" title="從名單移除">🗑️</button>
+                    <button type="button" class="sub-btn danger" data-action="delete" data-id="${item.id}" aria-label="從名單移除 ${escapeHtml(item.presenterName)}" title="從名單移除">${SVG_ICONS.trash}</button>
                   </div>
                 </div>
               </div>
@@ -1144,15 +1156,15 @@
 
         let sourceDetail = '';
         if (item.originalFileName) {
-          sourceDetail = `📎 原始檔名：${escapeHtml(item.originalFileName)} ${
+          sourceDetail = `檔名：${escapeHtml(item.originalFileName)} ${
             item.fileSize ? `(${formatBytes(item.fileSize)})` : ''
           }`;
         } else if (item.url) {
-          sourceDetail = `🔗 連結：${escapeHtml(item.url)}`;
+          sourceDetail = `連結：${escapeHtml(item.url)}`;
         }
 
         const noteHtml = item.note
-          ? `<div class="pres-note">💡 備註：${escapeHtml(item.note)}</div>`
+          ? `<div class="pres-note">備註：${escapeHtml(item.note)}</div>`
           : '';
 
         let subActionsHtml = '';
@@ -1169,10 +1181,10 @@
           subActionsHtml = `
             <div class="card-sub-actions">
               <div class="sub-btn-group">
-                <button class="sub-btn" data-action="launch-primary" data-id="${item.id}" title="使用 Google 簡報開啟">📊 用 Google 簡報開啟</button>
+                <button type="button" class="sub-btn" data-action="launch-primary" data-id="${item.id}" title="使用 Google 簡報開啟">${SVG_ICONS.slides} 用 Google 簡報開啟</button>
                 ${
                   dlHref
-                    ? `<a class="sub-btn" href="${escapeHtml(dlHref)}" target="_blank" rel="noopener" title="下載簡報檔案">⬇️ 下載</a>`
+                    ? `<a class="sub-btn" href="${escapeHtml(dlHref)}" target="_blank" rel="noopener" title="下載簡報檔案">${SVG_ICONS.download} 下載</a>`
                     : ''
                 }
               </div>
@@ -1182,8 +1194,8 @@
           subActionsHtml = `
             <div class="card-sub-actions">
               <div class="sub-btn-group">
-                <button class="sub-btn" data-action="open-embed" data-id="${item.id}" title="在網頁內全螢幕開啟">⛶ 全螢幕開啟</button>
-                <button class="sub-btn" data-action="open-newtab" data-id="${item.id}" title="在新分頁開啟簡報">↗️ 新分頁開啟</button>
+                <button type="button" class="sub-btn" data-action="open-embed" data-id="${item.id}" title="在網頁內全螢幕開啟">${SVG_ICONS.fullscreen} 全螢幕開啟</button>
+                <button type="button" class="sub-btn" data-action="open-newtab" data-id="${item.id}" title="在新分頁開啟簡報">${SVG_ICONS.external} 新分頁開啟</button>
               </div>
             </div>
           `;
@@ -1194,10 +1206,10 @@
             <div>
               <div class="card-top">
                 <div class="card-badges">
-                  <span class="order-badge" title="拖曳卡片可調整報告順序">順序 #${item.order || idx + 1}</span>
-                  <span class="type-badge ${typeMeta.badgeClass}">${typeMeta.icon} ${typeMeta.label}</span>
+                  <span class="order-badge" title="拖曳卡片可調整報告順序">#${item.order || idx + 1}</span>
+                  <span class="type-badge ${typeMeta.badgeClass}">${typeMeta.label}</span>
                 </div>
-                <button class="status-pill ${statusMeta.cls}" data-action="cycle-status" data-id="${item.id}" title="點擊切換狀態 (待報告 ➔ 進行中 ➔ 已完成)">
+                <button type="button" class="status-pill ${statusMeta.cls}" data-action="cycle-status" data-id="${item.id}" title="點擊切換狀態 (待報告 / 進行中 / 已完成)">
                   ${statusMeta.label}
                 </button>
               </div>
@@ -1208,14 +1220,15 @@
               </div>
 
               <div class="card-body">
-                ${displayTopic ? `<div class="pres-title-box">📑 ${escapeHtml(displayTopic)}</div>` : ''}
+                ${displayTopic ? `<div class="pres-title-box">${SVG_ICONS.doc}<span>${escapeHtml(displayTopic)}</span></div>` : ''}
                 ${sourceDetail ? `<div class="pres-file-meta" title="${escapeHtml(sourceDetail)}">${sourceDetail}</div>` : ''}
                 ${noteHtml}
               </div>
             </div>
 
             <div class="card-launch-area">
-              <button class="btn-launch ${typeMeta.btnClass}" data-action="launch-primary" data-id="${item.id}">
+              <button type="button" class="btn-launch ${typeMeta.btnClass}" data-action="launch-primary" data-id="${item.id}">
+                ${SVG_ICONS.slides}
                 <span>${typeMeta.btnText}</span>
               </button>
               ${subActionsHtml}
@@ -1251,7 +1264,7 @@
 
   async function launchPresentation(item, forceMode = null) {
     if (!item || !item.hasSubmitted) {
-      showToast('⚠️ 該名同學尚未上傳簡報！');
+      showToast('該名同學尚未上傳簡報');
       return;
     }
     const mode = forceMode || item.openMode || 'auto';
@@ -1263,7 +1276,7 @@
           markAsPresenting(item.id);
           const gslidesEditUrl = `https://docs.google.com/presentation/d/${driveMatch[1]}/edit`;
           window.open(gslidesEditUrl, '_blank', 'noopener');
-          showToast(`📊 已用 Google 簡報開啟「${item.presenterName}」的簡報`);
+          showToast(`已用 Google 簡報開啟「${item.presenterName}」的簡報`);
           return;
         }
       }
@@ -1280,7 +1293,7 @@
 
         const slideShowMode = mode !== 'powerpoint_normal';
         showToast(
-          `🟧 正在講台電腦開啟「${item.presenterName}」的 PowerPoint (直接放映)...`
+          `正在講台電腦開啟「${item.presenterName}」的 PowerPoint...`
         );
         try {
           const res = await fetch(`/api/open-local/${item.id}?${getCurrentBoardQuery()}`, {
@@ -1303,7 +1316,7 @@
 
     if (mode === 'newtab' || (item.type === 'gslides' && !forceMode)) {
       window.open(newTabUrl, '_blank', 'noopener');
-      showToast(`📊 已用 Google 簡報開啟「${item.presenterName}」的簡報`);
+      showToast(`已用 Google 簡報開啟「${item.presenterName}」的簡報`);
       return;
     }
 
@@ -1342,7 +1355,7 @@
     els.viewerBadge.textContent = item.groupOrSeat || `#${item.order || ''}`;
     els.viewerPresenter.textContent = item.presenterName;
     const topic = getDisplayTopic(item);
-    els.viewerTitle.textContent = topic ? `— ${topic}` : '';
+    els.viewerTitle.textContent = topic ? `・${topic}` : '';
     if (els.viewerCompleteNextBtn) {
       els.viewerCompleteNextBtn.classList.toggle('hidden', isPreviewOnly);
     }
@@ -1428,7 +1441,7 @@
         })
       });
     } catch (err) {
-      showToast('⚠️ 順序儲存失敗');
+      showToast('順序儲存失敗，請稍後重試');
     }
   }
 
@@ -1439,16 +1452,16 @@
 
     sortedBySeat.forEach((p) => {
       const seatLabel = p.groupOrSeat ? `[${p.groupOrSeat}] ` : '';
-      const statusText = p.hasSubmitted ? '✅ 已上傳' : '❌ 尚未上傳';
+      const statusText = p.hasSubmitted ? '已上傳' : '尚未上傳';
       const isSelected = p.id === selectedId ? 'selected' : '';
       optionsHtml += `<option value="${escapeHtml(p.id)}" ${isSelected}>${escapeHtml(
-        `${seatLabel}${p.presenterName} （${statusText}）`
+        `${seatLabel}${p.presenterName}（${statusText}）`
       )}</option>`;
     });
 
     optionsHtml += `<option value="__NEW__" ${
       selectedId === '__NEW__' ? 'selected' : ''
-    }>➕ 新增不在名單上的同學 / 組別...</option>`;
+    }>+ 新增不在名單上的同學／組別...</option>`;
 
     els.studentSelectDropdown.innerHTML = optionsHtml;
 
@@ -1534,10 +1547,10 @@
     if (!isMobileStudent && targetStudent) {
       els.studentPickerSection.classList.add('hidden');
       const seatPrefix = targetStudent.groupOrSeat ? `[${targetStudent.groupOrSeat}] ` : '';
-      els.modalFormTitle.textContent = `📤 上傳 / 設定簡報 — ${seatPrefix}${targetStudent.presenterName}`;
+      els.modalFormTitle.textContent = `上傳／設定簡報：${seatPrefix}${targetStudent.presenterName}`;
     } else {
       els.studentPickerSection.classList.remove('hidden');
-      els.modalFormTitle.textContent = `📤 上傳簡報（${state.currentClassId}・${state.currentSubjectId}・${state.currentTopicId}）`;
+      els.modalFormTitle.textContent = `上傳簡報（${state.currentClassId} / ${state.currentSubjectId} / ${state.currentTopicId}）`;
     }
 
     els.addEditModal.classList.remove('hidden');
@@ -1558,7 +1571,7 @@
       els.selectedFileInfo.classList.remove('hidden');
       els.fileInput.classList.add('hidden');
       const ftype = detectFileType(state.pendingFile.name);
-      els.selectedFileIcon.textContent = ftype === 'pdf' ? '📄' : ftype === 'pptx' ? '🟧' : '📁';
+      els.selectedFileIcon.textContent = ftype === 'pdf' ? 'PDF' : ftype === 'pptx' ? 'PPTX' : 'FILE';
       els.selectedFileName.textContent = state.pendingFile.name || '已選擇簡報檔案';
       els.selectedFileSize.textContent = formatBytes(state.pendingFile.size) || '雲端檔案';
     } else if (state.editingExistingFile) {
@@ -1566,7 +1579,7 @@
       els.selectedFileInfo.classList.remove('hidden');
       els.fileInput.classList.add('hidden');
       els.selectedFileIcon.textContent =
-        state.editingExistingFile.type === 'pdf' ? '📄' : '🟧';
+        state.editingExistingFile.type === 'pdf' ? 'PDF' : 'PPTX';
       els.selectedFileName.textContent = state.editingExistingFile.originalFileName;
       els.selectedFileSize.textContent = formatBytes(state.editingExistingFile.fileSize);
     } else {
@@ -1580,19 +1593,19 @@
     const ltype = detectLinkType(url);
     if (!url || !url.trim()) {
       els.detectedLinkBadge.innerHTML =
-        '💡 支援直接貼上 Canva 檢視/編輯連結、Google 簡報編輯/播放連結，系統會自動轉換！';
+        '支援直接貼上 Canva 檢視/編輯連結、Google 簡報編輯/播放連結，系統會自動轉換。';
       return;
     }
     if (ltype === 'canva') {
       els.detectedLinkBadge.innerHTML =
-        '🎨 <strong>已偵測為 Canva 簡報！</strong> 系統會自動轉換為全螢幕播放格式。';
+        '<strong>已偵測為 Canva 簡報</strong>：系統會自動轉換為全螢幕播放格式。';
     } else if (ltype === 'gslides') {
       els.detectedLinkBadge.innerHTML =
-        '📊 <strong>已偵測為 Google 簡報！</strong> 系統會自動轉換為全螢幕簡報模式。';
+        '<strong>已偵測為 Google 簡報</strong>：系統會自動轉換為全螢幕簡報模式。';
     } else if (ltype === 'pdf') {
-      els.detectedLinkBadge.innerHTML = '📄 <strong>已偵測為線上 PDF 簡報連結！</strong>';
+      els.detectedLinkBadge.innerHTML = '<strong>已偵測為線上 PDF 簡報連結</strong>';
     } else {
-      els.detectedLinkBadge.innerHTML = '🔗 <strong>已偵測為網頁簡報連結！</strong>';
+      els.detectedLinkBadge.innerHTML = '<strong>已偵測為網頁簡報連結</strong>';
     }
   }
 
@@ -1654,7 +1667,7 @@
 
   // ==================== Roster Manager Logic ====================
   function openRosterModal() {
-    els.rosterModalTitle.textContent = `📋 匯入 / 管理「${state.currentClassId || '204班'}」座號與姓名`;
+    els.rosterModalTitle.textContent = `匯入／管理「${state.currentClassId || '204班'}」座號與姓名`;
     loadCurrentRosterToTextarea();
     els.rosterModal.classList.remove('hidden');
   }
@@ -1765,8 +1778,8 @@
     if (candidates.length === 0) {
       showToast(
         onlySubmitted
-          ? '⚠️ 目前沒有「已上傳且待報告」的同學可供抽籤！'
-          : '⚠️ 目前沒有待報告的同學可供抽籤！'
+          ? '目前沒有「已上傳且待報告」的同學可供抽籤'
+          : '目前沒有待報告的同學可供抽籤'
       );
       return;
     }
@@ -1786,7 +1799,7 @@
           ? winner
           : candidates[Math.floor(Math.random() * candidates.length)];
       els.slotDisplayGroup.textContent = sample.groupOrSeat
-        ? `座號/組別：${sample.groupOrSeat}`
+        ? `座號／組別：${sample.groupOrSeat}`
         : `順序 #${sample.order}`;
       els.slotDisplayName.textContent = sample.presenterName;
       els.slotDisplayTitle.textContent =
@@ -1798,13 +1811,13 @@
         isSpinning = false;
         els.spinSingleBtn.disabled = false;
         state.lotteryWinner = winner;
-        els.slotDisplayGroup.textContent = `🎉 抽中：${
+        els.slotDisplayGroup.textContent = `抽中：${
           winner.groupOrSeat || `#${winner.order}`
         }`;
         if (winner.hasSubmitted) {
           els.startWinnerBtn.classList.remove('hidden');
         }
-        showToast(`🎯 恭喜抽中：${winner.presenterName}`);
+        showToast(`已抽中：${winner.presenterName}`);
       }
     }
 
@@ -1819,7 +1832,7 @@
           <span class="shuffle-chip-num">#${idx + 1}</span>
           <span><strong>${escapeHtml(
             p.groupOrSeat ? `[${p.groupOrSeat}] ` : ''
-          )}${escapeHtml(p.presenterName)}</strong> ${p.hasSubmitted ? '✅' : '❌'}</span>
+          )}${escapeHtml(p.presenterName)}</strong> ${p.hasSubmitted ? '(已繳)' : ''}</span>
         </div>
       `
       )
@@ -1828,7 +1841,7 @@
 
   async function shuffleAllOrder() {
     if (state.presentations.length < 2) {
-      showToast('⚠️ 至少需要 2 位名單才能進行順序洗牌');
+      showToast('至少需要 2 位名單才能進行順序洗牌');
       return;
     }
 
@@ -1888,7 +1901,7 @@
         if (res.ok) {
           if (state.currentClassId === oldId) state.currentClassId = newName.trim();
           await fetchServerInfo();
-          showToast(`✏️ 已將班級重新命名為「${newName.trim()}」！`);
+          showToast(`已將班級重新命名為「${newName.trim()}」`);
         } else {
           const err = await res.json();
           alert(err.error || '重新命名失敗');
@@ -1916,7 +1929,7 @@
         });
         if (res.ok) {
           await fetchServerInfo();
-          showToast(`🏫 已新增「${newClassName.trim()}」！`);
+          showToast(`已新增「${newClassName.trim()}」`);
         } else {
           const err = await res.json();
           alert(err.error || '新增班級失敗');
@@ -1946,7 +1959,7 @@
         if (res.ok) {
           if (state.currentSubjectId === oldId) state.currentSubjectId = newName.trim();
           await fetchServerInfo();
-          showToast(`✏️ 已將科目重新命名為「${newName.trim()}」！`);
+          showToast(`已將科目重新命名為「${newName.trim()}」`);
         } else {
           const err = await res.json();
           alert(err.error || '重新命名失敗');
@@ -1972,11 +1985,11 @@
         const res = await fetch('/api/subjects', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ name: newSubName.trim(), icon: '📘' })
+          body: JSON.stringify({ name: newSubName.trim(), icon: Array.from(newSubName.trim())[0] || '科' })
         });
         if (res.ok) {
           await fetchServerInfo();
-          showToast(`📘 已新增科目「${newSubName.trim()}」！`);
+          showToast(`已新增科目「${newSubName.trim()}」`);
         } else {
           const err = await res.json();
           alert(err.error || '新增科目失敗');
@@ -2011,7 +2024,7 @@
         if (res.ok) {
           if (state.currentTopicId === oldId) state.currentTopicId = newName.trim();
           await fetchServerInfo();
-          showToast(`✏️ 已重新命名為「${newName.trim()}」！`);
+          showToast(`已重新命名為「${newName.trim()}」`);
         } else {
           const err = await res.json();
           alert(err.error || '重新命名失敗');
@@ -2025,7 +2038,7 @@
         const tid = delTopicBtn.dataset.deleteTopic;
         if (
           !confirm(
-            `確定要刪除「${state.currentSubjectId} — ${tid}」及其所有已上傳的簡報檔案嗎？`
+            `確定要刪除「${state.currentSubjectId} / ${tid}」及其所有已上傳的簡報檔案嗎？`
           )
         )
           return;
@@ -2060,7 +2073,7 @@
         });
         if (res.ok) {
           await fetchServerInfo();
-          showToast(`📝 已新增報告項目「${newTopicName.trim()}」！`);
+          showToast(`已新增報告項目「${newTopicName.trim()}」`);
         } else {
           const err = await res.json();
           alert(err.error || '新增報告項目失敗');
@@ -2123,11 +2136,11 @@
         });
         if (res.ok) {
           state.currentTopicId = newName.trim();
-          els.switchTopicBtn.textContent = `📝 ${state.currentTopicId}`;
+          els.switchTopicBtn.textContent = state.currentTopicId;
           await fetchServerInfo();
           renderQrCodes();
           renderAll();
-          showToast(`✏️ 已重新命名為「${state.currentTopicId}」！`);
+          showToast(`已重新命名為「${state.currentTopicId}」`);
         } else {
           const err = await res.json();
           alert(err.error || '重新命名失敗');
@@ -2144,11 +2157,11 @@
       state.sortBy = 'order';
       els.sortSelect.value = 'order';
       await saveOrderToServer(sorted.map((p) => p.id));
-      showToast('🔢 已依「座號/組別」更新預設報告順序！');
+      showToast('已依座號／組別更新預設報告順序');
     });
 
     els.resetAllStatusBtn.addEventListener('click', async () => {
-      if (!confirm('確定要將本次報告所有已上傳簡報的同學重置為「📥 待報告」嗎？')) return;
+      if (!confirm('確定要將本次報告所有已上傳簡報的同學重置為「待報告」嗎？')) return;
       await fetch('/api/presentations/clear', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -2159,13 +2172,13 @@
           mode: 'reset_status'
         })
       });
-      showToast('🔄 已重置本次報告狀態');
+      showToast('已重置本次報告狀態');
     });
 
     els.newRoundBtn.addEventListener('click', async () => {
       if (
         !confirm(
-          `🧹 確定要清空「${state.currentClassId} ▸ ${state.currentSubjectId} ▸ ${state.currentTopicId}」目前已上傳的簡報嗎？\n\n這會【保留全班座號與姓名名單】，僅將本次報告恢復為「尚未上傳」狀態，不影響其他報告項目！`
+          `確定要清空「${state.currentClassId} / ${state.currentSubjectId} / ${state.currentTopicId}」目前已上傳的簡報嗎？\n\n這會保留全班座號與姓名名單，僅將本次報告恢復為「尚未上傳」狀態，不影響其他報告項目。`
         )
       )
         return;
@@ -2179,7 +2192,7 @@
           mode: 'new_round'
         })
       });
-      showToast('🧹 已清空本次報告舊簡報，全班恢復為「尚未上傳」狀態！');
+      showToast('已清空本次報告舊簡報，全班恢復為尚未上傳狀態');
     });
 
     // Roster Modal Events
@@ -2188,7 +2201,7 @@
     els.load204RosterBtn.addEventListener('click', () => {
       els.rosterTextarea.value = CLASS_204_DEFAULT_TEXT;
       renderRosterLivePreview();
-      showToast('🎓 已載入 204 班 (1~35號) 名單，請點選下方「確認匯入」套用');
+      showToast('已載入 204 班 (1~35號) 名單，請點選下方「確認匯入」套用');
     });
 
     els.uploadRosterFileBtn.addEventListener('click', () => {
@@ -2202,7 +2215,7 @@
       reader.onload = () => {
         els.rosterTextarea.value = String(reader.result || '');
         renderRosterLivePreview();
-        showToast(`📂 已讀取檔案「${file.name}」，請確認預覽後點選儲存！`);
+        showToast(`已讀取檔案「${file.name}」，請確認預覽後點選儲存`);
       };
       reader.readAsText(file, 'utf-8');
       els.rosterFileInput.value = '';
@@ -2250,7 +2263,7 @@
       if (
         mode === 'replace' &&
         state.presentations.some((p) => p.hasSubmitted) &&
-        !confirm('⚠️ 選擇「完全覆蓋並重置」將會清除目前已上傳的簡報檔案，確定要繼續嗎？')
+        !confirm('選擇「完全覆蓋並重置」將會清除目前已上傳的簡報檔案，確定要繼續嗎？')
       ) {
         return;
       }
@@ -2305,7 +2318,7 @@
     const copyCurrentUrl = async () => {
       try {
         await navigator.clipboard.writeText(els.largeQrUrlText.textContent);
-        showToast('📋 已複製連線網址！');
+        showToast('已複製連線網址');
       } catch (e) {
         prompt('請複製以下網址：', els.largeQrUrlText.textContent);
       }
@@ -2348,7 +2361,7 @@
         state.pendingFile = picked;
         updateSelectedFileUI();
         if (isNewPick) {
-          showToast(`📎 已附加檔案：${picked.name}`);
+          showToast(`已附加檔案：${picked.name}`);
         }
         return true;
       }
@@ -2364,7 +2377,7 @@
           if (idx === arr.length - 1 && waitingForFilePicker) {
             waitingForFilePicker = false;
             showToast(
-              '⚠️ 手機未回傳檔案：若選取的是雲端原生簡報或未下載離線檔，請先匯出為 PDF，或改用「🔗 貼上雲端簡報連結」',
+              '未收到檔案：若選取雲端原生簡報或未下載離線檔，請先匯出 PDF 或改用「貼上雲端簡報連結」',
               5500
             );
           }
@@ -2520,7 +2533,7 @@
           state.currentTopicId
         );
         renderAll();
-        showToast('✅ 簡報已成功上傳並儲存！');
+        showToast('簡報已成功上傳並儲存');
       } catch (err) {
         alert(err.message || '儲存失敗，請重試');
       } finally {
@@ -2569,7 +2582,7 @@
       } else if (action === 'clear-submission') {
         if (
           !confirm(
-            `確定要清除「${item.presenterName}」在「${state.currentSubjectId} — ${state.currentTopicId}」已上傳的簡報嗎？（將保留該同學姓名，並恢復為「尚未上傳」狀態）`
+            `確定要清除「${item.presenterName}」在「${state.currentSubjectId} / ${state.currentTopicId}」已上傳的簡報嗎？（將保留該同學姓名，並恢復為「尚未上傳」狀態）`
           )
         )
           return;
@@ -2578,11 +2591,11 @@
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ clearSubmission: true })
         });
-        showToast(`🔄 已將「${item.presenterName}」重置為尚未上傳`);
+        showToast(`已將「${item.presenterName}」重置為尚未上傳`);
       } else if (action === 'delete') {
         if (!confirm(`確定要從名單中移除「${item.presenterName}」嗎？`)) return;
         await fetch(`/api/presentations/${id}?${qStr}`, { method: 'DELETE' });
-        showToast('🗑️ 已從名單移除');
+        showToast('已從名單移除');
       }
     });
 
@@ -2634,17 +2647,17 @@
       const sortedStudents = [...state.presentations].sort(compareSeat);
       gdriveUnmatchedList.innerHTML = currentUnmatchedFiles
         .map((file, idx) => {
-          const icon =
+          const typeTag =
             file.type === 'gslides'
-              ? '📊'
+              ? '[Google 簡報]'
               : file.type === 'pdf'
-              ? '📄'
+              ? '[PDF]'
               : file.type === 'pptx'
-              ? '🟧'
-              : '🔗';
+              ? '[PPTX]'
+              : '[連結]';
           const optionsHtml = [
-            '<option value="">-- 請選擇同學或組別 --</option>',
-            '<option value="__NEW__">➕ 新增為獨立報告卡片</option>',
+            '<option value="">請選擇同學或組別</option>',
+            '<option value="__NEW__">+ 新增為獨立報告卡片</option>',
             ...sortedStudents.map((s) => {
               const seat = s.groupOrSeat ? `[${s.groupOrSeat}] ` : '';
               return `<option value="${escapeHtml(s.id)}">${escapeHtml(
@@ -2656,7 +2669,7 @@
           return `
             <div class="gdrive-preview-row">
               <div class="gdrive-file-info" title="${escapeHtml(file.fileName)}">
-                ${icon} ${escapeHtml(file.fileName)}
+                ${typeTag} ${escapeHtml(file.fileName)}
               </div>
               <button
                 type="button"
@@ -2664,9 +2677,9 @@
                 data-preview-unmatched="${idx}"
                 title="預覽此簡報內容以便辨認是哪位同學"
               >
-                👁️ 預覽
+                預覽內容
               </button>
-              <select class="gdrive-student-select" data-unmatched-idx="${idx}">
+              <select class="gdrive-student-select" aria-label="指定 ${escapeHtml(file.fileName)} 對應的同學" data-unmatched-idx="${idx}">
                 ${optionsHtml}
               </select>
             </div>
@@ -2696,12 +2709,12 @@
             ? new Date(b.lastSyncedAt).toLocaleTimeString('zh-TW')
             : '尚未同步';
           const errHtml = b.lastError
-            ? `<div style="color:#dc2626;font-size:0.78rem;">⚠️ ${escapeHtml(b.lastError)}</div>`
+            ? `<div style="color:var(--danger);font-size:0.78rem;">同步提醒：${escapeHtml(b.lastError)}</div>`
             : '';
           return `
             <div class="gdrive-binding-card">
               <div class="gdrive-binding-info">
-                <div class="gdrive-binding-title">📁 ${escapeHtml(b.label || b.folderId)}</div>
+                <div class="gdrive-binding-title">${escapeHtml(b.label || b.folderId)}</div>
                 <div class="gdrive-binding-meta">共 ${b.fileCount || 0} 個檔案・上次同步：${escapeHtml(
             syncTime
           )}・${escapeHtml(b.folderUrl)}</div>
@@ -2711,9 +2724,8 @@
                 type="button"
                 class="btn btn-xs btn-outline"
                 data-unbind-folder="${escapeHtml(b.folderId)}"
-                style="color:#dc2626;border-color:#fca5a5;"
               >
-                ✕ 解除綁定
+                解除綁定
               </button>
             </div>
           `;
@@ -2725,7 +2737,7 @@
       const origText = triggerBtn ? triggerBtn.textContent : '';
       if (triggerBtn) {
         triggerBtn.disabled = true;
-        triggerBtn.textContent = '⏳ 同步中...';
+        triggerBtn.textContent = '同步中...';
       }
       try {
         const res = await fetch('/api/gdrive-sync', {
@@ -2748,8 +2760,8 @@
         renderAll();
         showToast(
           data.updatedCount > 0
-            ? `✅ 已同步更新 ${data.updatedCount} 位同學的簡報！`
-            : '✅ 雲端資料夾已是最新狀態'
+            ? `已同步更新 ${data.updatedCount} 位同學的簡報`
+            : '雲端資料夾已是最新狀態'
         );
       } catch (err) {
         alert(err.message || '同步失敗');
@@ -2789,7 +2801,7 @@
           return;
         }
         gdriveBindBtn.disabled = true;
-        gdriveBindBtn.textContent = '⏳ 綁定與同步中...';
+        gdriveBindBtn.textContent = '綁定與同步中...';
         try {
           const res = await fetch('/api/gdrive-bindings', {
             method: 'POST',
@@ -2814,13 +2826,13 @@
           renderUnmatchedFiles(data.unmatchedFiles || []);
           renderAll();
           showToast(
-            `✅ 已綁定資料夾（共 ${data.fileCount || 0} 個檔案，更新 ${data.updatedCount || 0} 位同學）`
+            `已綁定資料夾（共 ${data.fileCount || 0} 個檔案，更新 ${data.updatedCount || 0} 位同學）`
           );
         } catch (err) {
           alert(err.message || '綁定失敗');
         } finally {
           gdriveBindBtn.disabled = false;
-          gdriveBindBtn.textContent = '🔗 綁定並同步';
+          gdriveBindBtn.textContent = '綁定並同步';
         }
       });
 
@@ -2840,7 +2852,7 @@
         if (res.ok) {
           state.gdriveBindings = data.bindings || [];
           renderGdriveBindings();
-          showToast('🗑️ 已解除綁定資料夾');
+          showToast('已解除綁定資料夾');
         }
       });
 
@@ -2906,10 +2918,10 @@
             }
             const mappedIds = new Set(mappings.map((m) => m.fileId));
             renderUnmatchedFiles(
-              currentUnmatchedFiles.filter((f) => !mappedIds.has(f.fileId))
+              currentUnmatchedFiles.filter((f) => !mappedIds.has(fileIdOf(f)))
             );
             renderAll();
-            showToast(`✅ 已成功匯入 ${data.importedCount} 個指定檔案！`);
+            showToast(`已成功匯入 ${data.importedCount} 個指定檔案`);
           } catch (err) {
             alert(err.message || '匯入失敗');
           } finally {
@@ -2917,6 +2929,10 @@
           }
         });
       }
+    }
+
+    function fileIdOf(f) {
+      return f ? f.fileId : '';
     }
 
     // Fullscreen Viewer Controls
@@ -2948,7 +2964,7 @@
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ status: 'done' })
         });
-        showToast(`✅ 已將「${state.activeViewerItem.item.presenterName}」標記為已完成報告！`);
+        showToast(`已將「${state.activeViewerItem.item.presenterName}」標記為已完成報告`);
       }
       closeFullscreenViewer();
     });
@@ -2958,6 +2974,31 @@
     const globalRetryBtn = document.getElementById('globalRetryBtn');
     if (globalRetryBtn) {
       globalRetryBtn.addEventListener('click', fetchServerInfo);
+    }
+
+    // Light / Dark Projection Theme Toggle (R-21, R-34)
+    const themeToggleBtn = document.getElementById('themeToggleBtn');
+    const themeToggleLabel = document.getElementById('themeToggleLabel');
+    const syncThemeLabel = () => {
+      const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+      if (themeToggleLabel) {
+        themeToggleLabel.textContent = isDark ? '淺色講義' : '深色投影';
+      }
+      if (themeToggleBtn) {
+        themeToggleBtn.setAttribute('aria-pressed', isDark ? 'true' : 'false');
+      }
+    };
+    syncThemeLabel();
+    if (themeToggleBtn) {
+      themeToggleBtn.addEventListener('click', () => {
+        const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+        const nextTheme = isDark ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', nextTheme);
+        try {
+          localStorage.setItem('hubTheme', nextTheme);
+        } catch (e) {}
+        syncThemeLabel();
+      });
     }
 
     // Escape key closes open viewer or modals (R-26 / R-32)

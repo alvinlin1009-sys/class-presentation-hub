@@ -138,14 +138,14 @@
       els.mFileSelected.classList.remove('hidden');
       els.mFileInput.classList.add('hidden');
       const ft = detectFileType(state.pendingFile.name);
-      els.mFileIcon.textContent = ft === 'pdf' ? '📄' : ft === 'pptx' ? '🟧' : '📁';
+      els.mFileIcon.textContent = ft === 'pdf' ? 'PDF' : ft === 'pptx' ? 'PPTX' : 'FILE';
       els.mFileName.textContent = state.pendingFile.name || '已選取簡報檔案';
       els.mFileSize.textContent = formatBytes(state.pendingFile.size) || '雲端檔案';
     } else if (state.editingExistingFile) {
       els.mFilePrompt.classList.add('hidden');
       els.mFileSelected.classList.remove('hidden');
       els.mFileInput.classList.add('hidden');
-      els.mFileIcon.textContent = state.editingExistingFile.type === 'pdf' ? '📄' : '🟧';
+      els.mFileIcon.textContent = state.editingExistingFile.type === 'pdf' ? 'PDF' : 'PPTX';
       els.mFileName.textContent = state.editingExistingFile.originalFileName || '已上傳簡報';
       els.mFileSize.textContent = formatBytes(state.editingExistingFile.fileSize);
     } else {
@@ -162,12 +162,12 @@
     let html = sorted
       .map((p) => {
         const seat = p.groupOrSeat ? `[${p.groupOrSeat}] ` : '';
-        const mark = p.hasSubmitted ? '✅ 已上傳' : '❌ 未上傳';
+        const mark = p.hasSubmitted ? '已上傳' : '未上傳';
         return `<option value="${escapeHtml(p.id)}">${escapeHtml(`${seat}${p.presenterName}（${mark}）`)}</option>`;
       })
       .join('');
 
-    html += '<option value="__NEW__">➕ 新增不在名單上的同學 / 組別...</option>';
+    html += '<option value="__NEW__">+ 新增不在名單上的同學／組別...</option>';
     els.mStudentSelect.innerHTML = html;
 
     if (currentId && (currentId === '__NEW__' || sorted.some((p) => p.id === currentId))) {
@@ -192,6 +192,7 @@
     if (val === '__NEW__') {
       els.mManualStudentBox.classList.remove('hidden');
       els.mStudentStatusHint.textContent = '請填寫座號與姓名後上傳簡報。';
+      els.mStudentStatusHint.className = 'm-hint';
       state.editingExistingFile = null;
       els.mTitleInput.value = '';
       els.mUrlInput.value = '';
@@ -211,11 +212,11 @@
     els.mNoteInput.value = item.note || '';
 
     if (item.hasSubmitted) {
-      els.mStudentStatusHint.textContent = '✅ 目前已有上傳紀錄，若重新送出將會覆蓋舊簡報。';
-      els.mStudentStatusHint.style.color = '#15803d';
+      els.mStudentStatusHint.textContent = '目前已有上傳紀錄，若重新送出將會覆蓋舊簡報。';
+      els.mStudentStatusHint.className = 'm-hint hint-ok';
     } else {
-      els.mStudentStatusHint.textContent = '❌ 尚未上傳簡報，請選擇檔案或貼上連結。';
-      els.mStudentStatusHint.style.color = '#b91c1c';
+      els.mStudentStatusHint.textContent = '尚未上傳簡報，請選擇檔案或貼上連結。';
+      els.mStudentStatusHint.className = 'm-hint hint-warn';
     }
 
     if (!state.pendingFile) {
@@ -375,11 +376,11 @@
       } catch (err) {}
     };
     evt.onerror = () => {
-      els.mLiveBadge.textContent = '● 重新連線中';
-      els.mLiveBadge.style.color = '#fde68a';
+      els.mLiveBadge.textContent = '重新連線中';
+      els.mLiveBadge.classList.add('reconnecting');
       setTimeout(() => {
-        els.mLiveBadge.textContent = '● 即時連線';
-        els.mLiveBadge.style.color = '#86efac';
+        els.mLiveBadge.textContent = '即時連線';
+        els.mLiveBadge.classList.remove('reconnecting');
       }, 2500);
     };
   }
@@ -402,7 +403,7 @@
           els.mProgressFill.style.width = `${pct}%`;
           els.mProgressPct.textContent = `${pct}%`;
           els.mProgressText.textContent =
-            pct >= 100 ? '⏳ 傳送完畢，正在儲存...' : `正在上傳 ${file.name}...`;
+            pct >= 100 ? '傳送完畢，正在儲存...' : `正在上傳 ${file.name}...`;
         }
       };
 
@@ -451,7 +452,7 @@
       const isNew = !state.pendingFile || state.pendingFile.name !== f.name;
       state.pendingFile = f;
       updateFileUI();
-      if (isNew) showToast(`📎 已附加：${f.name}`);
+      if (isNew) showToast(`已附加：${f.name}`);
       return true;
     }
     return false;
@@ -466,7 +467,7 @@
         if (idx === arr.length - 1 && waitingPicker) {
           waitingPicker = false;
           showToast(
-            '⚠️ 未收到檔案：若是雲端原生簡報，請先匯出 PDF 或改用「貼上連結」',
+            '未收到檔案：若是雲端原生簡報，請先匯出 PDF 或改用「貼上連結」',
             4500
           );
         }
@@ -498,11 +499,11 @@
   els.mUrlInput.addEventListener('input', (e) => {
     const t = detectLinkType(e.target.value);
     if (t === 'canva') {
-      els.mLinkDetectHint.textContent = '🎨 已偵測為 Canva 簡報，將自動轉為全螢幕播放！';
+      els.mLinkDetectHint.textContent = '已偵測為 Canva 簡報，將自動轉為全螢幕播放。';
     } else if (t === 'gslides') {
-      els.mLinkDetectHint.textContent = '📊 已偵測為 Google 簡報，將自動轉為全螢幕播放！';
+      els.mLinkDetectHint.textContent = '已偵測為 Google 簡報，將自動轉為播放模式。';
     } else {
-      els.mLinkDetectHint.textContent = '💡 支援 Canva 分享連結、Google 簡報連結，系統會自動轉為全螢幕播放模式！';
+      els.mLinkDetectHint.textContent = '支援 Canva 分享連結、Google 簡報連結，系統會自動轉為播放模式。';
     }
   });
 
@@ -519,7 +520,7 @@
     }
 
     els.mSubmitBtn.disabled = true;
-    els.mSubmitBtn.textContent = '⏳ 正在上傳與儲存...';
+    els.mSubmitBtn.textContent = '正在上傳與儲存...';
 
     try {
       const payload = {
@@ -596,15 +597,15 @@
       els.mUploadForm.classList.add('hidden');
       els.mSuccessCard.classList.remove('hidden');
       const displaySeat = seat ? `[${seat}] ` : '';
-      els.mSuccessTitle.textContent = `${displaySeat}${name} 上傳成功！`;
+      els.mSuccessTitle.textContent = `${displaySeat}${name} 上傳成功`;
       els.mSuccessDesc.textContent =
         payload.originalFileName || payload.title || '雲端簡報連結已綁定到講台電腦';
-      showToast('✅ 簡報已成功送出！');
+      showToast('簡報已成功送出');
     } catch (err) {
       alert(err.message || '上傳失敗，請重試');
     } finally {
       els.mSubmitBtn.disabled = false;
-      els.mSubmitBtn.textContent = '✅ 確認上傳並送出';
+      els.mSubmitBtn.textContent = '確認上傳並送出';
     }
   });
 
@@ -620,6 +621,18 @@
 
   if (els.mRetryBtn) {
     els.mRetryBtn.addEventListener('click', init);
+  }
+
+  const mThemeToggleBtn = document.getElementById('mThemeToggleBtn');
+  if (mThemeToggleBtn) {
+    mThemeToggleBtn.addEventListener('click', () => {
+      const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+      const nextTheme = isDark ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', nextTheme);
+      try {
+        localStorage.setItem('hubTheme', nextTheme);
+      } catch (e) {}
+    });
   }
 
   init();
