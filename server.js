@@ -2153,6 +2153,13 @@ const server = http.createServer(async (req, res) => {
         const body = await parseJsonBody(req);
         const item = board[idx];
 
+        if (req.headers['x-upload-source'] === 'mobile' && item.hasSubmitted) {
+          sendJson(res, 409, {
+            error: '此同學／組別已經上傳過簡報，無法再次覆蓋。如需更換，請聯絡老師。'
+          });
+          return;
+        }
+
         if (
           body.storedFileName !== undefined &&
           item.storedFileName &&

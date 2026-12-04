@@ -158,12 +158,24 @@
   function updateStudentStatusHint(item) {
     if (!item) return;
     if (item.hasSubmitted) {
-      els.mStudentStatusHint.textContent = '目前已有上傳紀錄，若重新送出將會覆蓋舊簡報。';
+      els.mStudentStatusHint.textContent = '此同學／組別已經上傳過簡報，無法再次覆蓋。如需更換，請聯絡老師。';
       els.mStudentStatusHint.className = 'm-hint hint-ok';
     } else {
       els.mStudentStatusHint.textContent = '尚未上傳簡報，請選擇檔案或貼上連結。';
       els.mStudentStatusHint.className = 'm-hint hint-warn';
     }
+  }
+
+  function updateSubmitState(item) {
+    const current =
+      item === undefined
+        ? els.mStudentSelect.value === '__NEW__'
+          ? null
+          : state.presentations.find((p) => p.id === els.mStudentSelect.value)
+        : item;
+    const blocked = Boolean(current && current.hasSubmitted);
+    els.mSubmitBtn.disabled = blocked;
+    els.mSubmitBtn.textContent = blocked ? '已上傳，無法重複送出' : '確認上傳並送出';
   }
 
   function populateStudents(preserveId = '', syncForm = true) {
@@ -197,7 +209,9 @@
     if (syncForm || nextId !== previousId) {
       onStudentChanged(false);
     } else {
-      updateStudentStatusHint(sorted.find((p) => p.id === nextId));
+      const selected = sorted.find((p) => p.id === nextId);
+      updateStudentStatusHint(selected);
+      updateSubmitState(selected);
     }
   }
 
@@ -217,6 +231,7 @@
       els.mUrlInput.value = '';
       els.mNoteInput.value = '';
       updateFileUI();
+      updateSubmitState(null);
       return;
     }
 
@@ -231,6 +246,7 @@
     els.mNoteInput.value = item.note || '';
 
     updateStudentStatusHint(item);
+    updateSubmitState(item);
 
     if (!state.pendingFile) {
       if (item.fileUrl) {
@@ -572,6 +588,13 @@
       return;
     }
 
+    const selectedItem = isNew ? null : state.presentations.find((p) => p.id === selId);
+    if (selectedItem && selectedItem.hasSubmitted) {
+      updateSubmitState(selectedItem);
+      alert('此同學／組別已經上傳過簡報，無法再次覆蓋。如需更換，請聯絡老師。');
+      return;
+    }
+
     els.mSubmitBtn.disabled = true;
     els.mSubmitBtn.textContent = '正在上傳與儲存...';
 
@@ -631,7 +654,10 @@
         isNew ? `/api/presentations?${qStr}` : `/api/presentations/${selId}?${qStr}`,
         {
           method: isNew ? 'POST' : 'PUT',
-          headers: { 'Content-Type': 'application/json' },
+          headers: {
+            'Content-Type': 'application/json',
+            'X-Upload-Source': 'mobile'
+          },
           body: JSON.stringify(payload)
         }
       );
@@ -657,8 +683,7 @@
     } catch (err) {
       alert(err.message || '上傳失敗，請重試');
     } finally {
-      els.mSubmitBtn.disabled = false;
-      els.mSubmitBtn.textContent = '確認上傳並送出';
+      updateSubmitState();
     }
   });
 
