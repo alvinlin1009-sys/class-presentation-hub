@@ -155,9 +155,21 @@
     }
   }
 
-  function populateStudents(preserveId = '') {
+  function updateStudentStatusHint(item) {
+    if (!item) return;
+    if (item.hasSubmitted) {
+      els.mStudentStatusHint.textContent = '目前已有上傳紀錄，若重新送出將會覆蓋舊簡報。';
+      els.mStudentStatusHint.className = 'm-hint hint-ok';
+    } else {
+      els.mStudentStatusHint.textContent = '尚未上傳簡報，請選擇檔案或貼上連結。';
+      els.mStudentStatusHint.className = 'm-hint hint-warn';
+    }
+  }
+
+  function populateStudents(preserveId = '', syncForm = true) {
     const sorted = [...state.presentations].sort(compareSeat);
-    const currentId = preserveId || els.mStudentSelect.value;
+    const previousId = els.mStudentSelect.value;
+    const currentId = preserveId || previousId;
 
     let html = sorted
       .map((p) => {
@@ -170,16 +182,23 @@
     html += '<option value="__NEW__">+ 新增不在名單上的同學／組別...</option>';
     els.mStudentSelect.innerHTML = html;
 
+    let nextId;
     if (currentId && (currentId === '__NEW__' || sorted.some((p) => p.id === currentId))) {
-      els.mStudentSelect.value = currentId;
+      nextId = currentId;
     } else if (sorted.length > 0) {
       const firstUnsub = sorted.find((p) => !p.hasSubmitted) || sorted[0];
-      els.mStudentSelect.value = firstUnsub.id;
+      nextId = firstUnsub.id;
     } else {
-      els.mStudentSelect.value = '__NEW__';
+      nextId = '__NEW__';
     }
+    els.mStudentSelect.value = nextId;
 
-    onStudentChanged(false);
+    // Live roster updates must not overwrite a student's in-progress form.
+    if (syncForm || nextId !== previousId) {
+      onStudentChanged(false);
+    } else {
+      updateStudentStatusHint(sorted.find((p) => p.id === nextId));
+    }
   }
 
   function onStudentChanged(clearPending = true) {
@@ -211,13 +230,7 @@
     els.mUrlInput.value = item.url || '';
     els.mNoteInput.value = item.note || '';
 
-    if (item.hasSubmitted) {
-      els.mStudentStatusHint.textContent = '目前已有上傳紀錄，若重新送出將會覆蓋舊簡報。';
-      els.mStudentStatusHint.className = 'm-hint hint-ok';
-    } else {
-      els.mStudentStatusHint.textContent = '尚未上傳簡報，請選擇檔案或貼上連結。';
-      els.mStudentStatusHint.className = 'm-hint hint-warn';
-    }
+    updateStudentStatusHint(item);
 
     if (!state.pendingFile) {
       if (item.fileUrl) {
@@ -371,7 +384,7 @@
           Array.isArray(data.presentations)
         ) {
           state.presentations = data.presentations;
-          populateStudents(els.mStudentSelect.value);
+          populateStudents(els.mStudentSelect.value, false);
           renderStatusList();
         }
       } catch (err) {}
