@@ -382,8 +382,8 @@
           badgeClass: 'type-canva',
           label: 'Canva',
           btnClass: 'launch-canva',
-          btnText: item.openMode === 'newtab' ? '開啟 Canva 新分頁播放' : '全螢幕開啟 Canva 簡報',
-          shortText: item.openMode === 'newtab' ? '開啟' : '播放'
+          btnText: '在 Canva 網站開啟',
+          shortText: '開啟'
         };
       case 'gslides':
         return {
@@ -1235,6 +1235,17 @@
         markAsPresenting(item.id);
         window.open(`https://drive.google.com/file/d/${driveFileId}/view`, '_blank', 'noopener');
         showToast(`已在 Google 雲端硬碟開啟「${item.presenterName}」的 PDF`);
+        return;
+      }
+    }
+
+    // Canva presentations should open on the Canva website by default.
+    if (!forceMode && item.type === 'canva') {
+      const { newTabUrl } = resolvePresentationUrls(item);
+      if (newTabUrl) {
+        markAsPresenting(item.id);
+        window.open(newTabUrl, '_blank', 'noopener');
+        showToast(`已在 Canva 網站開啟「${item.presenterName}」的簡報`);
         return;
       }
     }
