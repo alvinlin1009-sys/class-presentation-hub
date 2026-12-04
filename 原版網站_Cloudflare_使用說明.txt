@@ -1,0 +1,82 @@
+班級報告彙整系統 - 原版網站 + Cloudflare Tunnel
+更新日期：2026-12-04
+
+【先講重點】
+Cloudflare Tunnel 的功能是「把本機正在跑的網站公開到 Internet」。
+它不能直接掛在 Vercel 上的網站下面。
+
+所以「原版網站 + Cloudflare Tunnel」的做法是：
+1. 在電腦上跑原本的 server.js。
+2. 使用 .env.local 連到原本的 Vercel Blob 雲端資料。
+3. 由程式自動啟動 Cloudflare Tunnel。
+4. 學生透過 Tunnel 網址或 QR Code 連線。
+
+這樣使用的資料還是原本雲端的資料，不是可攜版的本機快照。
+
+【啟動方式】
+雙擊：
+  啟動原版網站_Cloudflare.bat
+
+啟動後：
+- 本機網址：http://localhost:3000
+- 系統會自動建立 Cloudflare Tunnel。
+- 黑色視窗請保持開啟。
+
+【快速通道（預設）】
+如果沒有 cloudflare-config.bat：
+- 不需要 Cloudflare 帳號。
+- 會產生 https://xxxx.trycloudflare.com 網址。
+- 每次啟動網址可能不同。
+- 若出現 429 或連線失敗，代表 Cloudflare 暫時限流，
+  或學校網路封鎖了 trycloudflare.com。
+
+【固定網址（建議）】
+需要 Cloudflare 帳號與自己的網域：
+
+1. 把網域加入 Cloudflare。
+2. 進入 Cloudflare Zero Trust：
+   Networks → Tunnels → Create a tunnel
+3. 選擇 Cloudflared，建立 Tunnel。
+4. 複製 Tunnel Token。
+5. 在 Public Hostname 新增：
+   - Subdomain：例如 report
+   - Domain：你的網域
+   - Path：留空
+   - Service：http://localhost:3000
+6. 將：
+   cloudflare-config.example.bat
+   複製一份並改名為：
+   cloudflare-config.bat
+7. 填入：
+   set "CLOUDFLARE_TUNNEL_TOKEN=你的_TOKEN"
+   set "CLOUDFLARE_TUNNEL_URL=https://report.你的網域"
+8. 再雙擊「啟動原版網站_Cloudflare.bat」。
+
+固定網址的好處：
+- 每次啟動都是同一個網址。
+- 學生 QR Code 不會因為重開而失效。
+- 如果學校只封免費網域，自己的網域通常比較容易通行。
+
+【如果你要的是 Vercel 網站本身】
+如果你不是要在本機跑原版程式，而是想讓：
+  https://class-presentation-hub.vercel.app
+本身使用 Cloudflare 網域，那並不是 Cloudflare Tunnel，
+而是 Cloudflare DNS：
+- 在 Cloudflare DNS 新增 CNAME 指向 Vercel。
+- 這需要你自己的網域。
+- 這種做法不需要在電腦上跑 server.js。
+
+【注意】
+- .env.local 內含 Vercel Blob Token，不要上傳或傳給別人。
+- cloudflare-config.bat 內含 Tunnel Token，也不要分享。
+- cloudflare-config.bat 已加入 .gitignore，不會被 Git 追蹤。
+- 若要在沒有安裝 Node.js 的電腦上跑原版網站，
+  可以把可攜版的 node.exe 複製到這個資料夾，
+  啟動器會自動使用它。
+- 學校電腦第一次啟動若防火牆詢問，請允許「私人網路」。
+
+【需求】
+- Node.js 24（或資料夾內有 node.exe）
+- bin/cloudflared.exe
+- .env.local
+- 網路可連到 Cloudflare
