@@ -288,6 +288,14 @@
     return item && item.fileUrl ? `${window.location.origin}${item.fileUrl}` : '';
   }
 
+  function getGoogleDriveFileId(url) {
+    const raw = String(url || '');
+    const match =
+      raw.match(/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/) ||
+      raw.match(/drive\.google\.com\/open\?id=([a-zA-Z0-9_-]+)/);
+    return match ? match[1] : '';
+  }
+
   function resolvePresentationUrls(item) {
     if (item.fileUrl) {
       const fastUrl = getFastFileUrl(item);
@@ -385,14 +393,20 @@
           btnText: '用 Google 簡報開啟',
           shortText: '開啟'
         };
-      case 'pdf':
+      case 'pdf': {
+        const isDrivePdf = Boolean(getGoogleDriveFileId(item.url));
         return {
           badgeClass: 'type-pdf',
           label: 'PDF',
           btnClass: 'launch-pdf',
-          btnText: item.openMode === 'newtab' ? '新分頁開啟 PDF 簡報' : '全螢幕開啟 PDF 簡報',
-          shortText: item.openMode === 'newtab' ? '開啟' : '播放'
+          btnText: isDrivePdf
+            ? '在 Google 雲端硬碟開啟'
+            : item.openMode === 'newtab'
+              ? '新分頁開啟 PDF 簡報'
+              : '全螢幕開啟 PDF 簡報',
+          shortText: isDrivePdf ? '開啟' : item.openMode === 'newtab' ? '開啟' : '播放'
         };
+      }
       case 'pptx':
         return {
           badgeClass: 'type-pptx',
@@ -1174,7 +1188,7 @@
               </button>
             </div>
             <div class="row-actions">
-              <button type="button" class="row-primary ${typeMeta.btnClass}" data-action="launch-primary" data-id="${item.id}">
+              <button type="button" class="row-primary ${typeMeta.btnClass}" data-action="launch-primary" data-id="${item.id}" title="${escapeHtml(typeMeta.btnText)}">
                 ${SVG_ICONS.slides}<span>${typeMeta.shortText || typeMeta.btnText}</span>
               </button>
               <div class="row-secondary">${secondaryActionsHtml}</div>
@@ -1213,6 +1227,18 @@
       showToast('該名同學尚未上傳簡報');
       return;
     }
+
+    // Google Drive PDFs should open in their original cloud drive by default.
+    if (!forceMode && item.type === 'pdf') {
+      const driveFileId = getGoogleDriveFileId(item.url);
+      if (driveFileId) {
+        markAsPresenting(item.id);
+        window.open(`https://drive.google.com/file/d/${driveFileId}/view`, '_blank', 'noopener');
+        showToast(`已在 Google 雲端硬碟開啟「${item.presenterName}」的 PDF`);
+        return;
+      }
+    }
+
     const mode = forceMode || item.openMode || 'auto';
 
     if (item.type === 'pptx' && mode !== 'newtab') {
