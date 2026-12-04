@@ -1129,7 +1129,9 @@
                 <button type="button" class="row-primary" data-action="upload-for-student" data-id="${item.id}">
                   ${SVG_ICONS.upload}<span>上傳</span>
                 </button>
-                <button type="button" class="row-icon-btn danger" data-action="delete" data-id="${item.id}" aria-label="從名單移除 ${escapeHtml(item.presenterName)}" title="從名單移除">${SVG_ICONS.trash}</button>
+                <div class="row-secondary row-secondary-visible">
+                  <button type="button" class="row-icon-btn danger" data-action="delete" data-id="${item.id}" aria-label="從名單移除 ${escapeHtml(item.presenterName)}" title="從名單移除">${SVG_ICONS.trash}</button>
+                </div>
               </div>
             </article>
           `;

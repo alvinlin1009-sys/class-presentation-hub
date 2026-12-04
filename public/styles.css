@@ -3230,6 +3230,8 @@ button.status-tag.presenting:hover {
   align-items: center;
   justify-content: center;
   gap: 5px;
+  flex: 0 0 76px;
+  width: 76px;
   min-height: 30px;
   padding: 4px 11px;
   border: 1px solid var(--hairline);
@@ -3267,16 +3269,18 @@ button.status-tag.presenting:hover {
 .row-secondary {
   display: flex;
   align-items: center;
+  justify-content: flex-end;
   gap: 1px;
+  flex: 0 0 57px;
+  width: 57px;
   opacity: 0;
-  transform: translateX(3px);
-  transition: opacity 0.12s ease, transform 0.12s ease;
+  transition: opacity 0.12s ease;
 }
 
 .pres-row:hover .row-secondary,
-.pres-row:focus-within .row-secondary {
+.pres-row:focus-within .row-secondary,
+.row-secondary-visible {
   opacity: 1;
-  transform: none;
 }
 
 .row-icon-btn {
@@ -3344,7 +3348,7 @@ button.status-tag.presenting:hover {
   }
 
   .pres-row {
-    grid-template-columns: 44px minmax(140px, 0.9fr) minmax(0, 1.5fr) 86px 124px;
+    grid-template-columns: 44px minmax(140px, 0.9fr) minmax(0, 1.5fr) 86px 138px;
     gap: 12px;
     padding-left: 14px;
     padding-right: 14px;
