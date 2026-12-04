@@ -14,6 +14,17 @@ const IS_CLOUD_RUN = Boolean(
     process.env.RAILWAY_ENVIRONMENT ||
     process.env.FLY_APP_NAME
 );
+const CLOUDFLARE_TUNNEL_TOKEN = String(process.env.CLOUDFLARE_TUNNEL_TOKEN || '').trim();
+const CLOUDFLARE_TUNNEL_HOSTNAME = String(process.env.CLOUDFLARE_TUNNEL_HOSTNAME || '')
+  .trim()
+  .replace(/^https?:\/\//i, '')
+  .replace(/\/.*$/, '');
+const CLOUDFLARE_TUNNEL_URL = String(
+  process.env.CLOUDFLARE_TUNNEL_URL ||
+    (CLOUDFLARE_TUNNEL_HOSTNAME ? `https://${CLOUDFLARE_TUNNEL_HOSTNAME}` : '')
+)
+  .trim()
+  .replace(/\/$/, '');
 function normalizeSupabaseOrigin(rawUrl) {
   const s = String(rawUrl || '').trim();
   if (!s) return '';
@@ -839,7 +850,7 @@ function getOrCreateShortCode(classId, subjectId, topicId) {
   return code;
 }
 
-// Always-On Public Tunnel (localhost.run via SSH, no password page)
+// Always-On Cloudflare Tunnel (named tunnel with token, or quick trycloudflare tunnel)
 let tunnelProcess = null;
 let tunnelUrl = null;
 let tunnelStatus = 'stopped';
@@ -861,37 +872,75 @@ function startPublicTunnel() {
 
   const cloudflaredPath = path.join(__dirname, 'bin', process.platform === 'win32' ? 'cloudflared.exe' : 'cloudflared');
   const useCloudflared = fs.existsSync(cloudflaredPath);
+  const useNamedTunnel = Boolean(CLOUDFLARE_TUNNEL_TOKEN);
 
-  const proc = useCloudflared
-    ? spawn(cloudflaredPath, ['tunnel', '--no-autoupdate', '--url', `http://127.0.0.1:${PORT}`])
-    : spawn('ssh', [
-        '-o',
-        'StrictHostKeyChecking=no',
-        '-o',
-        'ServerAliveInterval=20',
-        '-o',
-        'ExitOnForwardFailure=yes',
-        '-R',
-        `80:127.0.0.1:${PORT}`,
-        'nokey@localhost.run'
-      ]);
+  let proc = null;
+  if (useCloudflared) {
+    const args = useNamedTunnel
+      ? ['tunnel', '--no-autoupdate', 'run', '--token', CLOUDFLARE_TUNNEL_TOKEN]
+      : ['tunnel', '--no-autoupdate', '--url', `http://127.0.0.1:${PORT}`];
+    proc = spawn(cloudflaredPath, args);
+  } else if (useNamedTunnel) {
+    tunnelStatus = 'stopped';
+    tunnelError = '找不到 bin/cloudflared.exe，無法啟動固定 Cloudflare Tunnel';
+    broadcastUpdate('tunnel', null, null, null, { tunnelStatus, tunnelUrl, tunnelError });
+    return;
+  } else {
+    proc = spawn('ssh', [
+      '-o',
+      'StrictHostKeyChecking=no',
+      '-o',
+      'ServerAliveInterval=20',
+      '-o',
+      'ExitOnForwardFailure=yes',
+      '-R',
+      `80:127.0.0.1:${PORT}`,
+      'nokey@localhost.run'
+    ]);
+  }
   tunnelProcess = proc;
+
+  if (useNamedTunnel && !CLOUDFLARE_TUNNEL_URL) {
+    tunnelError = '已啟動固定 Cloudflare Tunnel，但未設定 CLOUDFLARE_TUNNEL_URL';
+    broadcastUpdate('tunnel', null, null, null, { tunnelStatus, tunnelUrl, tunnelError });
+  }
+
+  const markTunnelRunning = (url) => {
+    if (!url || (tunnelUrl === url && tunnelStatus === 'running')) return;
+    tunnelUrl = url;
+    tunnelStatus = 'running';
+    tunnelError = null;
+    console.log(`  🌐 Cloudflare 公開上傳網址已就緒: ${tunnelUrl}`);
+    broadcastUpdate('tunnel', null, null, null, { tunnelStatus, tunnelUrl, tunnelError: null });
+  };
 
   const handleOutput = (data) => {
     if (tunnelProcess !== proc) return;
     const text = data.toString();
-    const match = text.match(/https:\/\/[a-zA-Z0-9.-]+\.(?:trycloudflare\.com|lhr\.life)/);
-    if (match && tunnelUrl !== match[0]) {
-      tunnelUrl = match[0];
-      tunnelStatus = 'running';
-      tunnelError = null;
-      console.log(`  🌐 跨網路公開上傳網址已就緒: ${tunnelUrl}`);
-      broadcastUpdate('tunnel', null, null, null, { tunnelStatus, tunnelUrl, tunnelError: null });
+
+    if (useNamedTunnel) {
+      if (CLOUDFLARE_TUNNEL_URL && /Registered tunnel connection|Connection.*registered/i.test(text)) {
+        markTunnelRunning(CLOUDFLARE_TUNNEL_URL);
+      }
+      return;
     }
+
+    const match = text.match(/https:\/\/[a-zA-Z0-9.-]+\.(?:trycloudflare\.com|lhr\.life)/);
+    if (match) markTunnelRunning(match[0]);
   };
 
   proc.stdout.on('data', handleOutput);
   proc.stderr.on('data', handleOutput);
+
+  // Cloudflared log wording can vary; assume a named tunnel is ready shortly
+  // after it stays alive, as long as the public URL is configured.
+  if (useNamedTunnel && CLOUDFLARE_TUNNEL_URL) {
+    setTimeout(() => {
+      if (tunnelProcess === proc && tunnelStatus !== 'running') {
+        markTunnelRunning(CLOUDFLARE_TUNNEL_URL);
+      }
+    }, 12000);
+  }
 
   proc.on('close', (code) => {
     if (tunnelProcess !== proc) return;
@@ -902,7 +951,7 @@ function startPublicTunnel() {
       broadcastUpdate('tunnel', null, null, null, {
         tunnelStatus,
         tunnelUrl,
-        tunnelError: '正在重新連線跨網路通道...'
+        tunnelError: '正在重新連線 Cloudflare 通道...'
       });
       tunnelRetryTimer = setTimeout(() => startPublicTunnel(), 2000);
     } else {

@@ -869,13 +869,13 @@
     }
 
     if (!baseUrl) {
-      els.largeQrUrlText.textContent = '正在建立公開上傳網址...';
+      els.largeQrUrlText.textContent = '正在建立 Cloudflare 上傳網址...';
       if (els.miniQrContainer) {
         els.miniQrContainer.innerHTML =
           '<span style="display:flex;align-items:center;justify-content:center;width:44px;height:44px;font-size:0.62rem;color:#8a867d;text-align:center;">連線中</span>';
       }
       els.largeQrContainer.innerHTML =
-        '<div style="display:flex;align-items:center;justify-content:center;width:232px;height:232px;font-size:0.9rem;color:#5d5b54;text-align:center;">正在建立上傳網址...</div>';
+        '<div style="display:flex;align-items:center;justify-content:center;width:232px;height:232px;font-size:0.9rem;color:#5d5b54;text-align:center;">正在建立 Cloudflare 上傳網址...</div>';
       return;
     }
 
@@ -902,11 +902,12 @@
     }
     if (!tunnel) return;
     if (tunnel.tunnelStatus === 'running' && tunnel.tunnelUrl) {
-      els.toggleTunnelBtn.textContent = '重新整理跨網路通道';
-      els.tunnelStatusText.textContent = `公開上傳通道已就緒：${tunnel.tunnelUrl}`;
+      els.toggleTunnelBtn.textContent = '重新整理 Cloudflare 通道';
+      els.tunnelStatusText.textContent = `Cloudflare 公開上傳通道已就緒：${tunnel.tunnelUrl}`;
     } else {
-      els.toggleTunnelBtn.textContent = '正在連線公開通道...';
-      els.tunnelStatusText.textContent = tunnel.tunnelError || '正在自動建立跨網路公開上傳網址...';
+      els.toggleTunnelBtn.textContent = '正在連線 Cloudflare...';
+      els.tunnelStatusText.textContent =
+        tunnel.tunnelError || '正在自動建立 Cloudflare 公開上傳網址...';
     }
   }
 
